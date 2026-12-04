@@ -3,6 +3,8 @@ package com.sololeveling.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -19,6 +21,13 @@ import android.view.Gravity;
 import android.widget.*;
 import java.util.*;
 import java.text.SimpleDateFormat;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 public class MainActivity extends Activity {
 
@@ -31,6 +40,15 @@ public class MainActivity extends Activity {
     String hunterName = "HUNTER";
     String avatarUri = "";
     static final int PICK_AVATAR = 2101;
+    static final int PICK_FOOD = 2102;
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private TextView clockView;
+    private final Runnable clockTick = new Runnable() {
+        @Override public void run() {
+            if (clockView != null) clockView.setText(realTimeLabel());
+            clockHandler.postDelayed(this, 1000);
+        }
+    };
 
     final int BLUE = Color.rgb(0,170,255);
     final int BG = Color.rgb(3,8,25);
@@ -107,6 +125,7 @@ public class MainActivity extends Activity {
 
         loadData();
         buildUI();
+        clockHandler.post(clockTick);
     }
 
     void loadData() {
@@ -206,6 +225,32 @@ public class MainActivity extends Activity {
         saveData();
     }
 
+    @Override protected void onDestroy() {
+        clockHandler.removeCallbacks(clockTick);
+        super.onDestroy();
+    }
+
+    String realTimeLabel() {
+        Locale id = new Locale("id", "ID");
+        SimpleDateFormat fmt = new SimpleDateFormat("EEEE, d MMMM yyyy", id);
+        SimpleDateFormat time = new SimpleDateFormat("HH:mm:ss", id);
+        TimeZone zone = TimeZone.getDefault();
+        return "● " + time.format(new Date()) + "\n" +
+            fmt.format(new Date()) + "\nZona waktu: " + zone.getID();
+    }
+
+    void addClockCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(14, 10, 14, 10);
+        card.setBackground(box(Color.rgb(10, 25, 50)));
+        clockView = text(realTimeLabel(), 16, Color.WHITE);
+        clockView.setGravity(Gravity.CENTER);
+        clockView.setTypeface(null, Typeface.BOLD);
+        card.addView(clockView);
+        page.addView(card);
+    }
+
     void buildUI() {
 
         ScrollView scroll = new ScrollView(this);
@@ -241,6 +286,10 @@ public class MainActivity extends Activity {
 
         space(20);
 
+        heading("◈ WAKTU DUNIA / REAL TIME");
+        addClockCard();
+
+        space(14);
         heading("◈ STATUS PEMAIN");
 
         TextView status = text(
@@ -318,12 +367,15 @@ public class MainActivity extends Activity {
         page.addView(schedule);
 
         space(20);
+        heading("◈ NUTRISI HARIAN | CUTTING & BULKING");
+        addNutritionPanel();
+
+        space(20);
 
         heading("★ MISI HARI INI");
 
         TextView today = text(
-            day().toUpperCase() +
-            " • " + date(),
+            new SimpleDateFormat("EEEE, d MMMM yyyy", new Locale("id", "ID")).format(new Date()),
             17, BLUE
         );
 
@@ -434,7 +486,7 @@ public class MainActivity extends Activity {
         space(20);
 
         TextView footer = text(
-            "SISTEM PEMBURU V3",
+            "SOLO LEVELING REAL LIFE SYSTEM\nDikembangkan oleh alfy luthfillah",
             11, Color.GRAY
         );
 
@@ -533,6 +585,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_FOOD && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            scanNutritionLabel(data.getData());
+            return;
+        }
         if (requestCode == PICK_AVATAR && resultCode == RESULT_OK && data != null && data.getData() != null) {
             Uri uri = data.getData();
             try {
@@ -623,6 +679,9 @@ public class MainActivity extends Activity {
             paint.setColor(BLUE);
             paint.setTextSize(27);
             canvas.drawText("TRAIN YOUR BODY. LEVEL UP YOUR LIFE.", width / 2f, 1120, paint);
+            paint.setColor(Color.LTGRAY);
+            paint.setTextSize(22);
+            canvas.drawText("DEVELOPER: alfy luthfillah", width / 2f, 1160, paint);
 
             String path = MediaStore.Images.Media.insertImage(getContentResolver(), card, "Hunter_Profile_" + hunterName, "Solo Leveling Hunter Profile");
             if (path == null) throw new Exception("Gagal menyimpan gambar kartu.");
@@ -636,6 +695,206 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             Toast.makeText(this, "Gagal membuat kartu: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    String todayKey() { return date(); }
+
+    int readInt(String key, int fallback) { return save.getInt(key, fallback); }
+    float readFloat(String key, float fallback) { return save.getFloat(key, fallback); }
+
+    void addNutritionPanel() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(12, 12, 12, 12);
+        card.setBackground(box(Color.rgb(10, 25, 50)));
+
+        TextView intro = text("Atur target energi dan makro harian. Pilih CUTTING untuk defisit ringan atau BULKING untuk surplus ringan.", 13, Color.LTGRAY);
+        card.addView(intro);
+
+        RadioGroup goal = new RadioGroup(this);
+        goal.setOrientation(RadioGroup.HORIZONTAL);
+        RadioButton cutting = new RadioButton(this);
+        cutting.setText("CUTTING"); cutting.setTextColor(Color.WHITE); cutting.setId(1);
+        RadioButton bulking = new RadioButton(this);
+        bulking.setText("BULKING"); bulking.setTextColor(Color.WHITE); bulking.setId(2);
+        goal.addView(cutting); goal.addView(bulking);
+        String savedGoal = save.getString("nutritionGoal", "CUTTING");
+        goal.check(savedGoal.equals("BULKING") ? 2 : 1);
+        card.addView(goal);
+
+        EditText weight = nutritionInput("Berat badan (kg)", "nutritionWeight", "70");
+        EditText height = nutritionInput("Tinggi badan (cm)", "nutritionHeight", "170");
+        EditText age = nutritionInput("Usia (tahun)", "nutritionAge", "25");
+        EditText gender = nutritionInput("Jenis kelamin: M atau F", "nutritionGender", "M");
+        card.addView(weight); card.addView(height); card.addView(age); card.addView(gender);
+
+        Button calculate = new Button(this);
+        calculate.setText("HITUNG TARGET HARIAN");
+        calculate.setOnClickListener(v -> {
+            try {
+                float w = Float.parseFloat(weight.getText().toString().trim());
+                float h = Float.parseFloat(height.getText().toString().trim());
+                int a = Integer.parseInt(age.getText().toString().trim());
+                String sex = gender.getText().toString().trim().toUpperCase(Locale.US);
+                if (w < 25 || w > 300 || h < 100 || h > 250 || a < 15 || a > 100 || !(sex.equals("M") || sex.equals("F"))) throw new Exception("Periksa berat, tinggi, usia, dan jenis kelamin.");
+                float bmr = 10f*w + 6.25f*h - 5f*a + (sex.equals("M") ? 5f : -161f);
+                float maintenance = bmr * 1.45f;
+                boolean bulk = goal.getCheckedRadioButtonId() == 2;
+                int target = Math.round(maintenance + (bulk ? 250 : -300));
+                save.edit().putString("nutritionGoal", bulk ? "BULKING" : "CUTTING")
+                    .putFloat("nutritionWeight", w).putFloat("nutritionHeight", h)
+                    .putInt("nutritionAge", a).putString("nutritionGender", sex)
+                    .putInt("nutritionTarget", target).apply();
+                buildUI();
+            } catch (Exception e) {
+                Toast.makeText(this, e.getMessage() == null ? "Data belum valid." : e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+        card.addView(calculate);
+
+        int target = save.getInt("nutritionTarget", 0);
+        int calories = save.getInt("mealCalories_" + todayKey(), 0);
+        int protein = save.getInt("mealProtein_" + todayKey(), 0);
+        int carbs = save.getInt("mealCarbs_" + todayKey(), 0);
+        int fat = save.getInt("mealFat_" + todayKey(), 0);
+        card.addView(text("MODE: " + save.getString("nutritionGoal", "BELUM DIATUR") +
+            "\nTARGET: " + (target == 0 ? "Belum dihitung" : target + " kkal/hari") +
+            "\nKONSUMSI HARI INI: " + calories + " kkal" +
+            "\nPROTEIN: " + protein + " g  |  KARBO: " + carbs + " g  |  LEMAK: " + fat + " g" +
+            (target > 0 ? "\nSISA: " + Math.max(0, target - calories) + " kkal" : "") +
+            (save.contains("nutritionWeight") ? "\nPanduan protein: " + Math.round(save.getFloat("nutritionWeight", 70f) * 2f) + " g/hari (perkiraan)" : ""), 14, Color.WHITE));
+
+        Button scan = new Button(this);
+        scan.setText("PILIH FOTO / PINDAI LABEL + CATAT NUTRISI");
+        scan.setOnClickListener(v -> {
+            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE); pick.setType("image/*");
+            startActivityForResult(pick, PICK_FOOD);
+        });
+        card.addView(scan);
+
+        Button manual = new Button(this);
+        manual.setText("TAMBAH ASUPAN MANUAL");
+        manual.setOnClickListener(v -> showMealEntry(""));
+        card.addView(manual);
+
+        String history = save.getString("mealHistory_" + todayKey(), "Belum ada makanan dicatat hari ini.");
+        TextView log = text("CATATAN MAKAN HARI INI\n" + history, 13, Color.LTGRAY);
+        log.setBackground(box(Color.rgb(8, 18, 38)));
+        card.addView(log);
+        page.addView(card);
+    }
+
+    EditText nutritionInput(String hint, String key, String fallback) {
+        EditText e = new EditText(this);
+        e.setSingleLine(true); e.setTextColor(Color.WHITE); e.setHintTextColor(Color.GRAY);
+        e.setHint(hint); e.setText(save.contains(key) ? String.valueOf(save.getAll().get(key)) : fallback);
+        e.setPadding(12, 5, 12, 5); e.setTextSize(14);
+        e.setBackground(box(Color.rgb(12, 25, 45)));
+        return e;
+    }
+
+    // Pindai teks pada label nutrisi dengan ML Kit OCR (berjalan di perangkat).
+    // OCR membaca tulisan pada label; bukan mengenali kalori dari foto hidangan.
+    void scanNutritionLabel(Uri imageUri) {
+        Toast.makeText(this, "Memindai tulisan pada label nutrisi...", Toast.LENGTH_SHORT).show();
+        try {
+            InputImage image = InputImage.fromFilePath(this, imageUri);
+            TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+            recognizer.process(image)
+                .addOnSuccessListener(result -> {
+                    String raw = result.getText();
+                    recognizer.close();
+                    NutritionValues values = parseNutritionText(raw);
+                    showMealEntryWithValues(imageUri.toString(), values, raw);
+                })
+                .addOnFailureListener(error -> {
+                    recognizer.close();
+                    Toast.makeText(this, "Teks label tidak terbaca. Silakan isi manual.", Toast.LENGTH_LONG).show();
+                    showMealEntryWithValues(imageUri.toString(), new NutritionValues(), "");
+                });
+        } catch (Exception e) {
+            Toast.makeText(this, "Gagal membuka gambar. Isi nutrisi secara manual.", Toast.LENGTH_LONG).show();
+            showMealEntryWithValues(imageUri.toString(), new NutritionValues(), "");
+        }
+    }
+
+    static class NutritionValues {
+        String calories = "";
+        String protein = "";
+        String carbs = "";
+        String fat = "";
+    }
+
+    NutritionValues parseNutritionText(String raw) {
+        NutritionValues out = new NutritionValues();
+        if (raw == null) return out;
+        String normalized = raw.replace(',', '.');
+        out.calories = findNutritionValue(normalized, "(?i)(?:calories|calorie|energi|energy)\\s*[:：]?\\s*(\\d{1,4})\\s*(?:kcal|kkal)?");
+        out.protein = findNutritionValue(normalized, "(?i)(?:protein)\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*g?");
+        out.carbs = findNutritionValue(normalized, "(?i)(?:total\\s*)?(?:carbohydrate|carbohydrates|karbohidrat|carbs)\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*g?");
+        out.fat = findNutritionValue(normalized, "(?i)(?:total\\s*)?(?:fat|lemak)\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*g?");
+        return out;
+    }
+
+    String findNutritionValue(String text, String regex) {
+        Matcher matcher = Pattern.compile(regex).matcher(text);
+        if (matcher.find()) {
+            String value = matcher.group(1);
+            if (value != null && value.endsWith(".")) value = value.substring(0, value.length()-1);
+            return value;
+        }
+        return "";
+    }
+
+    void showMealEntry(String photoUri) {
+        showMealEntryWithValues(photoUri, new NutritionValues(), "");
+    }
+
+    void showMealEntryWithValues(String photoUri, NutritionValues detected, String rawText) {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        EditText name = new EditText(this); name.setHint("Nama makanan");
+        EditText kcal = new EditText(this); kcal.setHint("Kalori (kkal)"); kcal.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        EditText protein = new EditText(this); protein.setHint("Protein (gram)"); protein.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText carbs = new EditText(this); carbs.setHint("Karbohidrat (gram)"); carbs.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText fat = new EditText(this); fat.setHint("Lemak (gram)"); fat.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        kcal.setText(detected.calories); protein.setText(detected.protein); carbs.setText(detected.carbs); fat.setText(detected.fat);
+        form.addView(name); form.addView(kcal); form.addView(protein); form.addView(carbs); form.addView(fat);
+        String message = photoUri.isEmpty()
+            ? "Isi nilai nutrisi sesuai porsi yang dimakan."
+            : "OCR mencoba membaca label dan mengisi angka secara otomatis. Periksa kembali semua angka sebelum menyimpan; hasil pindai bisa keliru.";
+        if (rawText != null && !rawText.trim().isEmpty()) {
+            TextView preview = text("HASIL BACA LABEL:\n" + rawText, 11, Color.LTGRAY);
+            preview.setMaxHeight(150);
+            ScrollView previewScroll = new ScrollView(this);
+            previewScroll.addView(preview);
+            form.addView(previewScroll);
+        }
+        new AlertDialog.Builder(this).setTitle(photoUri.isEmpty() ? "CATAT ASUPAN" : "HASIL PINDAI LABEL NUTRISI")
+            .setMessage(message)
+            .setView(form).setNegativeButton("BATAL", null)
+            .setPositiveButton("SIMPAN", (d, w) -> {
+                try {
+                    String n = name.getText().toString().trim();
+                    int c = Integer.parseInt(kcal.getText().toString().trim());
+                    float p = Float.parseFloat(protein.getText().toString().trim());
+                    float cb = Float.parseFloat(carbs.getText().toString().trim());
+                    float f = Float.parseFloat(fat.getText().toString().trim());
+                    if (n.isEmpty() || c < 0 || p < 0 || cb < 0 || f < 0) throw new Exception();
+                    String key = todayKey();
+                    String old = save.getString("mealHistory_" + key, "");
+                    String entry = n + " — " + c + " kkal | P " + p + "g | K " + cb + "g | L " + f + "g";
+                    save.edit().putInt("mealCalories_" + key, save.getInt("mealCalories_" + key, 0) + c)
+                        .putInt("mealProtein_" + key, save.getInt("mealProtein_" + key, 0) + Math.round(p))
+                        .putInt("mealCarbs_" + key, save.getInt("mealCarbs_" + key, 0) + Math.round(cb))
+                        .putInt("mealFat_" + key, save.getInt("mealFat_" + key, 0) + Math.round(f))
+                        .putString("mealHistory_" + key, old.isEmpty() ? entry : old + "\n" + entry).apply();
+                    buildUI();
+                } catch (Exception ex) {
+                    Toast.makeText(this, "Isi nama dan semua angka nutrisi dengan benar.", Toast.LENGTH_LONG).show();
+                }
+            }).show();
     }
 
     void exerciseCard(
