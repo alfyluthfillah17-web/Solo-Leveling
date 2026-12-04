@@ -1,56 +1,140 @@
 package com.sololeveling.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.*;
+import java.util.*;
+import java.text.SimpleDateFormat;
 
 public class MainActivity extends Activity {
 
-    int exp;
-    int level;
-    int completed;
-    int totalExp;
     SharedPreferences save;
 
-    LinearLayout root;
-    TextView levelText, expText, questText;
+    int level, exp, totalExp;
+    int str, agi, vit, intel;
 
-    final String[] quests = {
-        "Push Up",
-        "Sit Up",
-        "Squat",
-        "Plank",
-        "Running"
+    LinearLayout page;
+
+    final int BLUE = Color.rgb(0,170,255);
+    final int BG = Color.rgb(3,8,25);
+
+    String[] push = {
+        "Dumbbell Chest Press",
+        "Dumbbell Shoulder Press",
+        "Dumbbell Lateral Raise",
+        "Dumbbell Overhead Tricep Extension"
     };
 
+    String[] pushTarget = {
+        "3 set x 8-12 repetisi",
+        "3 set x 8-12 repetisi",
+        "3 set x 12-15 repetisi",
+        "3 set x 10-12 repetisi"
+    };
+
+    String[] pull = {
+        "Dumbbell One Arm Row",
+        "Band Lat Pulldown",
+        "Dumbbell Bicep Curl",
+        "Band Face Pull"
+    };
+
+    String[] pullTarget = {
+        "3 set x 10-12 repetisi",
+        "3 set x 12-15 repetisi",
+        "3 set x 10-12 repetisi",
+        "3 set x 15 repetisi"
+    };
+
+    String[] legs = {
+        "Dumbbell Goblet Squat",
+        "Dumbbell Lunges",
+        "Dumbbell Romanian Deadlift",
+        "Plank / Crunch"
+    };
+
+    String[] legsTarget = {
+        "3 set x 10-12 repetisi",
+        "3 set x 10 repetisi per kaki",
+        "3 set x 10-12 repetisi",
+        "3 set x 30-45 detik / 15-20 repetisi"
+    };
+
+    String date() {
+        return new SimpleDateFormat(
+            "yyyyMMdd", Locale.getDefault()
+        ).format(new Date());
+    }
+
+    String day() {
+        Calendar c = Calendar.getInstance();
+
+        String[] days = {
+            "", "Minggu", "Senin", "Selasa",
+            "Rabu", "Kamis", "Jumat", "Sabtu"
+        };
+
+        return days[c.get(Calendar.DAY_OF_WEEK)];
+    }
+
     @Override
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
 
-        getWindow().setStatusBarColor(Color.rgb(5, 12, 28));
-        getWindow().setNavigationBarColor(Color.rgb(5, 12, 28));
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
 
-        save = getSharedPreferences("HunterData", MODE_PRIVATE);
+        save = getSharedPreferences(
+            "HunterData", MODE_PRIVATE
+        );
 
-        exp = save.getInt("exp", 0);
-        level = save.getInt("level", 1);
-        completed = save.getInt("completed", 0);
-        totalExp = save.getInt("totalExp", 0);
-
+        loadData();
         buildUI();
     }
 
-    GradientDrawable background(int color, int stroke) {
+    void loadData() {
+        level = save.getInt("level", 1);
+        exp = save.getInt("exp", 0);
+        totalExp = save.getInt("totalExp", 0);
+
+        str = save.getInt("str", 5);
+        agi = save.getInt("agi", 5);
+        vit = save.getInt("vit", 5);
+        intel = save.getInt("intel", 5);
+    }
+
+    void saveData() {
+        save.edit()
+            .putInt("level", level)
+            .putInt("exp", exp)
+            .putInt("totalExp", totalExp)
+            .putInt("str", str)
+            .putInt("agi", agi)
+            .putInt("vit", vit)
+            .putInt("intel", intel)
+            .apply();
+    }
+
+    String rank() {
+        if (level >= 50) return "S";
+        if (level >= 30) return "A";
+        if (level >= 20) return "B";
+        if (level >= 10) return "C";
+        if (level >= 5) return "D";
+        return "E";
+    }
+
+    GradientDrawable box(int color) {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(color);
-        bg.setCornerRadius(20);
-        bg.setStroke(2, stroke);
+        bg.setCornerRadius(18);
+        bg.setStroke(2, BLUE);
         return bg;
     }
 
@@ -59,201 +143,487 @@ public class MainActivity extends Activity {
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(8, 12, 8, 12);
+        t.setPadding(10, 12, 10, 12);
         return t;
     }
 
+    void heading(String value) {
+        TextView t = text(value, 19, BLUE);
+        t.setTypeface(null, Typeface.BOLD);
+        page.addView(t);
+    }
+
+    void space(int h) {
+        TextView v = new TextView(this);
+        page.addView(v,
+            new LinearLayout.LayoutParams(-1,h));
+    }
+
+    EditText input(String hint, String type) {
+        EditText e = new EditText(this);
+        e.setHint(hint);
+        e.setTextColor(Color.WHITE);
+        e.setHintTextColor(Color.GRAY);
+        e.setSingleLine(true);
+        e.setTextSize(14);
+        e.setInputType(
+            android.text.InputType.TYPE_CLASS_NUMBER |
+            (type.equals("decimal")
+                ? android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                : 0)
+        );
+        e.setPadding(12,5,12,5);
+        e.setBackground(box(
+            Color.rgb(12,25,45)
+        ));
+        return e;
+    }
+
+    void addEXP(int amount) {
+        exp += amount;
+        totalExp += amount;
+
+        while (exp >= 100) {
+            exp -= 100;
+            level++;
+        }
+
+        saveData();
+    }
+
     void buildUI() {
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(20, 20, 20, 20);
-        root.setBackgroundColor(Color.rgb(5, 10, 25));
 
         ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
 
-        LinearLayout page = new LinearLayout(this);
+        page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(18,18,18,25);
+        page.setBackgroundColor(BG);
+
+        scroll.addView(page);
 
         TextView title = text(
             "S O L O   L E V E L I N G",
-            23, Color.rgb(65, 190, 255)
+            24, BLUE
         );
-        title.setTypeface(null, Typeface.BOLD);
+
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(null,Typeface.BOLD);
         page.addView(title);
 
-        TextView subtitle = text(
-            "SYSTEM ONLINE  •  HUNTER INTERFACE",
-            11, Color.rgb(100, 180, 230)
+        TextView sub = text(
+            "REAL LIFE TRAINING SYSTEM",
+            12, Color.LTGRAY
         );
-        page.addView(subtitle);
 
-        TextView player = text(
-            "PLAYER STATUS",
+        sub.setGravity(Gravity.CENTER);
+        page.addView(sub);
+
+        space(20);
+
+        heading("◈ STATUS PEMAIN");
+
+        TextView status = text(
+            "LEVEL : " + level +
+            "\nRANK : " + rank() +
+            "\nTOTAL EXP : " + totalExp,
             17, Color.WHITE
         );
-        player.setTypeface(null, Typeface.BOLD);
-        player.setBackground(background(
-            Color.rgb(12, 28, 55),
-            Color.rgb(0, 145, 255)
+
+        status.setBackground(box(
+            Color.rgb(10,25,50)
         ));
 
-        LinearLayout.LayoutParams cardParams =
-            new LinearLayout.LayoutParams(
-                -1, -2
-            );
-        cardParams.setMargins(0, 24, 0, 12);
+        page.addView(status);
 
-        page.addView(player, cardParams);
+        TextView expText = text(
+            "PENGALAMAN : " + exp + " / 100",
+            15, BLUE
+        );
 
-        levelText = text("", 27, Color.WHITE);
-        levelText.setTypeface(null, Typeface.BOLD);
-        page.addView(levelText);
-
-        expText = text("", 15, Color.rgb(60, 200, 255));
         page.addView(expText);
 
         ProgressBar progress = new ProgressBar(
-            this, null, android.R.attr.progressBarStyleHorizontal
-        );
-        progress.setMax(100);
-        progress.setProgressTintList(
-            android.content.res.ColorStateList.valueOf(
-                Color.rgb(0, 170, 255)
-            )
+            this,null,
+            android.R.attr.progressBarStyleHorizontal
         );
 
-        page.addView(progress, new LinearLayout.LayoutParams(
-            -1, 16
+        progress.setMax(100);
+        progress.setProgress(exp);
+
+        progress.setProgressTintList(
+            android.content.res.ColorStateList.valueOf(BLUE)
+        );
+
+        page.addView(progress,
+            new LinearLayout.LayoutParams(-1,15));
+
+        space(15);
+
+        heading("⚔ ATRIBUT PEMBURU");
+
+        TextView attributes = text(
+            "STR : " + str +
+            "\nAGI : " + agi +
+            "\nVIT : " + vit +
+            "\nINT : " + intel,
+            17, Color.WHITE
+        );
+
+        attributes.setBackground(box(
+            Color.rgb(10,25,50)
         ));
 
-        TextView questTitle = text(
-            "DAILY QUEST",
-            21, Color.rgb(65, 190, 255)
+        page.addView(attributes);
+
+        space(20);
+
+        heading("▣ JADWAL LATIHAN");
+
+        TextView schedule = text(
+            "SENIN  : PUSH\n" +
+            "SELASA : PULL\n" +
+            "RABU   : LEGS\n" +
+            "KAMIS  : RECOVERY\n" +
+            "JUMAT  : PUSH\n" +
+            "SABTU  : PULL\n" +
+            "MINGGU : LEGS / RECOVERY",
+            14, Color.WHITE
         );
-        questTitle.setTypeface(null, Typeface.BOLD);
-        questTitle.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
 
-        LinearLayout.LayoutParams questParams =
-            new LinearLayout.LayoutParams(-1, -2);
-        questParams.setMargins(0, 28, 0, 8);
+        schedule.setBackground(box(
+            Color.rgb(10,25,50)
+        ));
 
-        page.addView(questTitle, questParams);
+        page.addView(schedule);
 
-        questText = text("", 13, Color.WHITE);
-        page.addView(questText);
+        space(20);
 
-        String[] descriptions = {
-            "Lakukan Push Up sesuai jadwal latihanmu.",
-            "Lakukan Sit Up sesuai jadwal latihanmu.",
-            "Lakukan Squat sesuai jadwal latihanmu.",
-            "Tahan posisi Plank sesuai targetmu.",
-            "Selesaikan sesi lari sesuai jadwalmu."
-        };
+        heading("★ MISI HARI INI");
 
-        for (int i = 0; i < quests.length; i++) {
-            final String name = quests[i];
+        TextView today = text(
+            day().toUpperCase() +
+            " • " + date(),
+            17, BLUE
+        );
 
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(12, 8, 12, 8);
-            card.setBackground(background(
-                Color.rgb(12, 22, 42),
-                Color.rgb(25, 105, 170)
-            ));
+        page.addView(today);
 
-            LinearLayout.LayoutParams cp =
-                new LinearLayout.LayoutParams(-1, -2);
-            cp.setMargins(0, 8, 0, 8);
+        String[] exercises;
+        String[] targets;
+        String session;
 
-            TextView nameText = text(
-                name, 17, Color.WHITE
-            );
-            nameText.setTypeface(null, Typeface.BOLD);
-            nameText.setGravity(
-                Gravity.LEFT | Gravity.CENTER_VERTICAL
-            );
+        switch(day()) {
 
-            card.addView(nameText);
+            case "Senin":
+            case "Jumat":
+                session = "PUSH";
+                exercises = push;
+                targets = pushTarget;
+                break;
 
-            TextView desc = text(
-                descriptions[i], 12,
-                Color.rgb(160, 190, 220)
-            );
-            desc.setGravity(
-                Gravity.LEFT | Gravity.CENTER_VERTICAL
-            );
-            card.addView(desc);
+            case "Selasa":
+            case "Sabtu":
+                session = "PULL";
+                exercises = pull;
+                targets = pullTarget;
+                break;
 
-            Button completeButton = new Button(this);
-            completeButton.setText("SELESAIKAN MISI  +20 EXP");
-            completeButton.setTextSize(12);
+            case "Rabu":
+                session = "LEGS";
+                exercises = legs;
+                targets = legsTarget;
+                break;
 
-            completeButton.setOnClickListener(v -> {
-                exp += 20;
-                totalExp += 20;
-                completed++;
+            case "Minggu":
+                session = "LEGS OPSIONAL / RECOVERY";
+                exercises = legs;
+                targets = legsTarget;
+                break;
 
-                while (exp >= 100) {
-                    exp -= 100;
-                    level++;
-                }
-
-                save.edit()
-                    .putInt("exp", exp)
-                    .putInt("level", level)
-                    .putInt("completed", completed)
-                    .putInt("totalExp", totalExp)
-                    .apply();
-
-                buildUI();
-            });
-
-            card.addView(completeButton);
-            page.addView(card, cp);
+            default:
+                session = "RECOVERY";
+                exercises = new String[0];
+                targets = new String[0];
+                break;
         }
 
-        Button reset = new Button(this);
-        reset.setText("RESET PROGRES");
+        TextView sessionTitle = text(
+            "PROGRAM : " + session,
+            20, Color.WHITE
+        );
 
-        reset.setOnClickListener(v -> {
-            new android.app.AlertDialog.Builder(this)
-                .setTitle("Reset Progres")
-                .setMessage("Yakin ingin menghapus semua progres?")
-                .setNegativeButton("BATAL", null)
-                .setPositiveButton("RESET", (d, w) -> {
-                    exp = 0;
-                    level = 1;
-                    completed = 0;
-                    totalExp = 0;
+        sessionTitle.setTypeface(null,Typeface.BOLD);
+        sessionTitle.setBackground(box(
+            Color.rgb(10,25,50)
+        ));
 
-                    save.edit().clear().apply();
-                    buildUI();
-                })
-                .show();
-        });
+        page.addView(sessionTitle);
 
-        page.addView(reset);
+        if (session.equals("RECOVERY")) {
+            recovery();
+        } else {
+            int done = 0;
+
+            for(int i=0;i<exercises.length;i++) {
+                if(save.getBoolean(
+                    "done_" + date() + "_" + i +
+                    "_" + session,false
+                )) done++;
+            }
+
+            TextView count = text(
+                "PROGRES : " + done +
+                " / " + exercises.length +
+                " GERAKAN",
+                15, BLUE
+            );
+
+            page.addView(count);
+
+            for(int i=0;i<exercises.length;i++) {
+                exerciseCard(
+                    exercises[i],
+                    targets[i],
+                    i,
+                    session
+                );
+            }
+
+            if(done == exercises.length) {
+                awardSession(session);
+            }
+        }
+
+        space(20);
+
+        heading("▣ RIWAYAT LATIHAN");
+
+        TextView history = text(
+            save.getString("history",
+                "Belum ada riwayat latihan."),
+            13, Color.WHITE
+        );
+
+        history.setBackground(box(
+            Color.rgb(10,25,50)
+        ));
+
+        page.addView(history);
+
+        space(20);
 
         TextView footer = text(
-            "SYSTEM DEVELOPED FOR YOUR TRAINING",
-            10, Color.GRAY
+            "SISTEM PEMBURU V3",
+            11, Color.GRAY
         );
+
+        footer.setGravity(Gravity.CENTER);
         page.addView(footer);
 
-        scroll.addView(page);
-        root.addView(scroll);
+        setContentView(scroll);
+    }
 
-        setContentView(root);
+    void exerciseCard(
+        String name,
+        String target,
+        int index,
+        String session
+    ) {
 
-        levelText.setText("LEVEL " + level);
-        expText.setText(
-            "EXP: " + exp + " / 100"
-            + "\nTOTAL QUEST COMPLETED: " + completed
-            + "\nTOTAL EXP EARNED: " + totalExp
+        String key = date() + "_" +
+            index + "_" + session;
+
+        boolean done = save.getBoolean(
+            "done_" + key,false
         );
 
-        progress.setProgress(exp);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(12,12,12,12);
+        card.setBackground(box(
+            Color.rgb(10,20,40)
+        ));
+
+        LinearLayout.LayoutParams cp =
+            new LinearLayout.LayoutParams(-1,-2);
+
+        cp.setMargins(0,8,0,8);
+
+        TextView title = text(
+            name,17,BLUE
+        );
+
+        title.setTypeface(null,Typeface.BOLD);
+        card.addView(title);
+
+        card.addView(text(
+            "TARGET : " + target,
+            13,Color.WHITE
+        ));
+
+        EditText weight = input(
+            "Beban (kg)", "decimal"
+        );
+
+        EditText sets = input(
+            "Jumlah set", "number"
+        );
+
+        EditText reps = input(
+            "Repetisi / detik", "number"
+        );
+
+        card.addView(weight);
+        card.addView(sets);
+        card.addView(reps);
+
+        Button saveButton = new Button(this);
+
+        if(done) {
+            saveButton.setText("SELESAI ✓");
+            saveButton.setEnabled(false);
+        } else {
+            saveButton.setText("SIMPAN LATIHAN +10 EXP");
+        }
+
+        saveButton.setOnClickListener(v -> {
+
+            String w = weight.getText().toString();
+            String s = sets.getText().toString();
+            String r = reps.getText().toString();
+
+            if(w.isEmpty() || s.isEmpty() || r.isEmpty()) {
+                Toast.makeText(this,
+                    "Lengkapi semua data latihan!",
+                    Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if(Float.parseFloat(w) < 0 ||
+                Integer.parseInt(s) <= 0 ||
+                Integer.parseInt(r) <= 0) {
+
+                Toast.makeText(this,
+                    "Masukkan data latihan yang valid!",
+                    Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            save.edit()
+                .putBoolean("done_" + key,true)
+                .apply();
+
+            addEXP(10);
+
+            if(session.equals("PUSH")) {
+                str++;
+                vit++;
+            } else if(session.equals("PULL")) {
+                agi++;
+                str++;
+            } else {
+                vit++;
+                str++;
+            }
+
+            String old = save.getString(
+                "history",""
+            );
+
+            String entry =
+                "\n" + day() + " - " + name +
+                "\nBeban: " + w + " kg" +
+                " | Set: " + s +
+                " | Repetisi: " + r +
+                "\n----------------";
+
+            save.edit()
+                .putString("history",
+                    entry + "\n" + old)
+                .apply();
+
+            saveData();
+
+            Toast.makeText(this,
+                "+10 EXP BERHASIL!",
+                Toast.LENGTH_SHORT).show();
+
+            buildUI();
+        });
+
+        card.addView(saveButton);
+
+        page.addView(card,cp);
     }
-}
+
+    void awardSession(String session) {
+
+        String key = "bonus_" + date() +
+            "_" + session;
+
+        if(!save.getBoolean(key,false)) {
+
+            save.edit()
+                .putBoolean(key,true)
+                .apply();
+
+            addEXP(30);
+
+            Toast.makeText(this,
+                "SESI SELESAI! BONUS +30 EXP",
+                Toast.LENGTH_LONG).show();
+        }
+    }
+
+    void recovery() {
+
+        TextView info = text(
+            "Hari ini adalah waktu pemulihan.\n\n" +
+            "• Peregangan ringan\n" +
+            "• Mobility\n" +
+            "• Istirahat yang cukup\n" +
+            "• Pemulihan otot\n\n" +
+            "Tidak perlu memaksakan latihan berat.",
+            15,Color.WHITE
+        );
+
+        info.setBackground(box(
+            Color.rgb(10,25,50)
+        ));
+
+        page.addView(info);
+
+        Button button = new Button(this);
+
+        String key = "recovery_" + date();
+
+        if(save.getBoolean(key,false)) {
+            button.setText("RECOVERY SELESAI ✓");
+            button.setEnabled(false);
+        } else {
+            button.setText("SELESAIKAN RECOVERY +20 EXP");
+        }
+
+        button.setOnClickListener(v -> {
+
+            save.edit()
+                .putBoolean(key,true)
+                .apply();
+
+            addEXP(20);
+            vit++;
+            intel++;
+
+            saveData();
+
+            Toast.makeText(this,
+                "RECOVERY SELESAI! +20 EXP",
+                Toast.LENGTH_SHORT).show();
+
+            buildUI();
+        });
+
+        page.addView(button);
+    }
+            }
