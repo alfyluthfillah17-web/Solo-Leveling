@@ -7,6 +7,14 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.net.Uri;
+import android.content.Intent;
+import android.provider.MediaStore;
+import java.io.OutputStream;
 import android.view.Gravity;
 import android.widget.*;
 import java.util.*;
@@ -20,6 +28,9 @@ public class MainActivity extends Activity {
     int str, agi, vit, intel;
 
     LinearLayout page;
+    String hunterName = "HUNTER";
+    String avatarUri = "";
+    static final int PICK_AVATAR = 2101;
 
     final int BLUE = Color.rgb(0,170,255);
     final int BG = Color.rgb(3,8,25);
@@ -107,6 +118,8 @@ public class MainActivity extends Activity {
         agi = save.getInt("agi", 5);
         vit = save.getInt("vit", 5);
         intel = save.getInt("intel", 5);
+        hunterName = save.getString("hunterName", "HUNTER");
+        avatarUri = save.getString("avatarUri", "");
     }
 
     void saveData() {
@@ -118,6 +131,8 @@ public class MainActivity extends Activity {
             .putInt("agi", agi)
             .putInt("vit", vit)
             .putInt("intel", intel)
+            .putString("hunterName", hunterName)
+            .putString("avatarUri", avatarUri)
             .apply();
     }
 
@@ -218,6 +233,11 @@ public class MainActivity extends Activity {
 
         sub.setGravity(Gravity.CENTER);
         page.addView(sub);
+
+        space(16);
+
+        heading("▣ HUNTER PROFILE");
+        addProfileCard();
 
         space(20);
 
@@ -424,6 +444,200 @@ public class MainActivity extends Activity {
         setContentView(scroll);
     }
 
+    void addProfileCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(14, 14, 14, 14);
+        card.setBackground(box(Color.rgb(10, 25, 50)));
+
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+
+        ImageView avatar = new ImageView(this);
+        avatar.setImageBitmap(getHunterAvatar());
+        avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(104, 104);
+        imageParams.setMargins(0, 0, 14, 0);
+        top.addView(avatar, imageParams);
+
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.addView(text(hunterName, 20, Color.WHITE));
+        details.addView(text("HUNTER ID : " + hunterId(), 12, BLUE));
+        details.addView(text("RANK " + rank() + "  •  LEVEL " + level, 14, Color.WHITE));
+        details.addView(text("TOTAL EXP : " + totalExp, 13, Color.LTGRAY));
+        top.addView(details, new LinearLayout.LayoutParams(0, -2, 1));
+        card.addView(top);
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        Button edit = new Button(this);
+        edit.setText("EDIT PROFIL / FOTO");
+        edit.setOnClickListener(v -> showProfileOptions());
+        Button share = new Button(this);
+        share.setText("SHARE PROFILE");
+        share.setOnClickListener(v -> shareHunterProfile());
+        buttons.addView(edit, new LinearLayout.LayoutParams(0, -2, 1));
+        buttons.addView(share, new LinearLayout.LayoutParams(0, -2, 1));
+        card.addView(buttons);
+
+        page.addView(card, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    String hunterId() {
+        return String.format(Locale.US, "SL-%04d", Math.abs(hunterName.hashCode()) % 10000);
+    }
+
+    void showProfileOptions() {
+        String[] choices = {"Ubah nama Hunter", "Pilih foto dari galeri", "Gunakan avatar Hunter bawaan"};
+        new AlertDialog.Builder(this)
+            .setTitle("EDIT HUNTER PROFILE")
+            .setItems(choices, (dialog, which) -> {
+                if (which == 0) editHunterName();
+                else if (which == 1) pickAvatar();
+                else {
+                    avatarUri = "";
+                    saveData();
+                    buildUI();
+                }
+            }).show();
+    }
+
+    void editHunterName() {
+        EditText nameInput = new EditText(this);
+        nameInput.setSingleLine(true);
+        nameInput.setText(hunterName.equals("HUNTER") ? "" : hunterName);
+        nameInput.setHint("Masukkan nama Hunter");
+        new AlertDialog.Builder(this)
+            .setTitle("NAMA HUNTER")
+            .setView(nameInput)
+            .setNegativeButton("BATAL", null)
+            .setPositiveButton("SIMPAN", (d, w) -> {
+                String value = nameInput.getText().toString().trim();
+                if (!value.isEmpty()) {
+                    hunterName = value;
+                    saveData();
+                    buildUI();
+                }
+            }).show();
+    }
+
+    void pickAvatar() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("image/*");
+        startActivityForResult(intent, PICK_AVATAR);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_AVATAR && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try {
+                final int flags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                getContentResolver().takePersistableUriPermission(uri, flags);
+            } catch (Exception ignored) { }
+            avatarUri = uri.toString();
+            saveData();
+            buildUI();
+        }
+    }
+
+    Bitmap getHunterAvatar() {
+        if (!avatarUri.isEmpty()) {
+            try {
+                Bitmap selected = MediaStore.Images.Media.getBitmap(getContentResolver(), Uri.parse(avatarUri));
+                if (selected != null) return Bitmap.createScaledBitmap(selected, 400, 400, true);
+            } catch (Exception ignored) { }
+        }
+        Bitmap bitmap = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.rgb(5, 12, 35));
+        canvas.drawRect(0, 0, 400, 400, paint);
+        paint.setColor(Color.rgb(0, 170, 255));
+        canvas.drawCircle(200, 145, 82, paint);
+        paint.setColor(Color.rgb(10, 20, 45));
+        canvas.drawOval(new RectF(95, 220, 305, 430), paint);
+        paint.setColor(Color.WHITE);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        paint.setTextSize(46);
+        canvas.drawText("HUNTER", 200, 365, paint);
+        return bitmap;
+    }
+
+    void shareHunterProfile() {
+        try {
+            int width = 900, height = 1200;
+            Bitmap card = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(card);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setColor(Color.rgb(3, 8, 25));
+            canvas.drawRect(0, 0, width, height, paint);
+
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(5);
+            paint.setColor(BLUE);
+            canvas.drawRoundRect(new RectF(28, 28, width - 28, height - 28), 30, 30, paint);
+            paint.setStyle(Paint.Style.FILL);
+
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            paint.setColor(BLUE);
+            paint.setTextSize(62);
+            canvas.drawText("SOLO LEVELING", width / 2f, 115, paint);
+            paint.setColor(Color.LTGRAY);
+            paint.setTextSize(30);
+            canvas.drawText("REAL LIFE HUNTER PROFILE", width / 2f, 165, paint);
+
+            Bitmap avatar = getHunterAvatar();
+            Bitmap scaled = Bitmap.createScaledBitmap(avatar, 340, 340, true);
+            canvas.drawBitmap(scaled, (width - 340) / 2f, 205, null);
+
+            paint.setColor(Color.WHITE);
+            paint.setTextSize(54);
+            canvas.drawText(hunterName, width / 2f, 620, paint);
+            paint.setColor(BLUE);
+            paint.setTextSize(34);
+            canvas.drawText("HUNTER ID : " + hunterId(), width / 2f, 675, paint);
+
+            paint.setTextAlign(Paint.Align.LEFT);
+            paint.setColor(Color.WHITE);
+            paint.setTextSize(42);
+            int y = 765;
+            String[] lines = {
+                "RANK : " + rank(),
+                "LEVEL : " + level,
+                "TOTAL EXP : " + totalExp,
+                "STR : " + str + "       AGI : " + agi,
+                "VIT : " + vit + "       INT : " + intel
+            };
+            for (String line : lines) {
+                canvas.drawText(line, 105, y, paint);
+                y += 75;
+            }
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setColor(BLUE);
+            paint.setTextSize(27);
+            canvas.drawText("TRAIN YOUR BODY. LEVEL UP YOUR LIFE.", width / 2f, 1120, paint);
+
+            String path = MediaStore.Images.Media.insertImage(getContentResolver(), card, "Hunter_Profile_" + hunterName, "Solo Leveling Hunter Profile");
+            if (path == null) throw new Exception("Gagal menyimpan gambar kartu.");
+            Uri imageUri = Uri.parse(path);
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("image/png");
+            share.putExtra(Intent.EXTRA_STREAM, imageUri);
+            share.putExtra(Intent.EXTRA_SUBJECT, "Hunter Profile - " + hunterName);
+            share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share, "Bagikan Hunter Profile"));
+        } catch (Exception e) {
+            Toast.makeText(this, "Gagal membuat kartu: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
     void exerciseCard(
         String name,
         String target,
@@ -626,4 +840,4 @@ public class MainActivity extends Activity {
 
         page.addView(button);
     }
-}
+            }
