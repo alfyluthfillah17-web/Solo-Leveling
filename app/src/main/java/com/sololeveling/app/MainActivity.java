@@ -684,76 +684,226 @@ public class MainActivity extends Activity {
         page.addView(card);
     }
 
-    // ===== SOLO LEVELING V5 : HOLOGRAPHIC INTERFACE =====
+    // ===== SOLO LEVELING V7 : COMPLETE HUNTER INTERFACE REBUILD =====
     void buildUI() {
+        final int ink = Color.rgb(2, 6, 17);
+        final int panelColor = Color.rgb(7, 18, 36);
+        final int muted = Color.rgb(117, 151, 184);
+        final int line = Color.rgb(19, 76, 115);
+
+        // New full-screen System shell: scrollable content + persistent command dock.
+        LinearLayout shell = new LinearLayout(this);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        shell.setBackgroundColor(ink);
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(BG);
-
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setBackgroundColor(ink);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(14, 16, 14, 24);
-        root.setBackgroundColor(BG);
-        scroll.addView(root);
+        root.setPadding(dp(18), dp(18), dp(18), dp(22));
+        root.setBackgroundColor(ink);
+        scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
 
-        TextView brand = text("S O L O   L E V E L I N G", 23, Color.WHITE);
-        brand.setGravity(Gravity.CENTER);
-        brand.setTypeface(Typeface.create("serif", Typeface.BOLD));
-        brand.setShadowLayer(14, 0, 0, BLUE);
-        root.addView(brand);
-        TextView sub = text("REAL LIFE SYSTEM  //  HUNTER INTERFACE", 10, BLUE);
-        sub.setGravity(Gravity.CENTER);
-        root.addView(sub);
-        spaceOn(root, 12);
+        // Top system bar
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(0, dp(2), 0, dp(13));
+        TextView sigil = text("◈", 31, BLUE);
+        sigil.setGravity(Gravity.CENTER);
+        sigil.setShadowLayer(16, 0, 0, BLUE);
+        header.addView(sigil, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout brandStack = new LinearLayout(this);
+        brandStack.setOrientation(LinearLayout.VERTICAL);
+        TextView brand = text("SYSTEM", 19, Color.WHITE);
+        brand.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        brand.setLetterSpacing(0.22f);
+        brandStack.addView(brand);
+        TextView sub = text("HUNTER INTERFACE  //  ONLINE", 9, muted);
+        sub.setLetterSpacing(0.12f);
+        brandStack.addView(sub);
+        header.addView(brandStack, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView live = text("● ONLINE", 9, Color.rgb(82, 232, 184));
+        live.setPadding(dp(10), dp(7), dp(10), dp(7));
+        live.setBackground(box(Color.rgb(5, 37, 37)));
+        header.addView(live);
+        root.addView(header);
 
-        HoloFrameLayout statusStrip = new HoloFrameLayout(this);
-        statusStrip.setPadding(12, 8, 12, 8);
-        TextView strip = text("● SYSTEM ONLINE     " + hunterName + "     RANK " + rank() + "  /  LV." + level, 12, Color.WHITE);
-        strip.setGravity(Gravity.CENTER);
-        statusStrip.addView(strip);
-        root.addView(statusStrip, new LinearLayout.LayoutParams(-1, -2));
+        // Angular system title strip
+        LinearLayout titleStrip = new LinearLayout(this);
+        titleStrip.setGravity(Gravity.CENTER_VERTICAL);
+        titleStrip.setPadding(dp(12), dp(10), dp(12), dp(10));
+        titleStrip.setBackground(box(Color.rgb(5, 25, 47)));
+        TextView pageMark = text("// " + currentMenu, 12, BLUE);
+        pageMark.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        pageMark.setLetterSpacing(0.14f);
+        titleStrip.addView(pageMark, new LinearLayout.LayoutParams(0, -2, 1));
+        SimpleDateFormat dockClockFormat = new SimpleDateFormat("HH:mm  'WIT'", Locale.US);
+        dockClockFormat.setTimeZone(hunterTimeZone());
+        TextView clock = text(dockClockFormat.format(new Date()), 10, Color.WHITE);
+        titleStrip.addView(clock);
+        root.addView(titleStrip);
         spaceOn(root, 14);
 
-        String[] labels = {"▥  "+tr("STATUS","STATUS"), "▤  "+tr("MISI","QUEST"), "⚔  "+tr("LATIHAN","TRAINING"), "▣  "+tr("INVENTORI","INVENTORY"), "⚙  "+tr("SISTEM","SYSTEM"), "⌖  "+tr("JOGGING","JOGGING"), "✦  "+tr("PRAYER QUEST","PRAYER QUEST"), "▦  "+tr("STATISTIK","ANALYTICS"), "🏅  "+tr("PRESTASI","ACHIEVEMENTS"), "◈  "+tr("TENTANG","ABOUT"), "☷  "+tr("PENGATURAN","SETTINGS")};
-        String[] keys = {"STATUS", "QUEST", "TRAINING", "INVENTORY", "SYSTEM", "JOGGING", "PRAYER", "ANALYTICS", "ACHIEVEMENTS", "ABOUT", "SETTINGS"};
-        for (int i = 0; i < keys.length; i += 2) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            for (int j = i; j < Math.min(i + 2, keys.length); j++) {
-                final String key = keys[j];
-                Button b = holoButton(labels[j]);
-                b.setOnClickListener(v -> { currentMenu = key; buildUI(); });
-                LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, 48, 1);
-                bp.setMargins(3, 3, 3, 3);
-                row.addView(b, bp);
-            }
-            root.addView(row);
-        }
-        spaceOn(root, 12);
+        // Main player status panel
+        HoloFrameLayout hero = new HoloFrameLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(16), dp(16), dp(16), dp(15));
+        hero.setBackground(box(panelColor));
+        LinearLayout heroTop = new LinearLayout(this);
+        heroTop.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout identity = new LinearLayout(this);
+        identity.setOrientation(LinearLayout.VERTICAL);
+        TextView eyebrow = text("PLAYER / AWAKENED HUNTER", 9, BLUE);
+        eyebrow.setLetterSpacing(0.15f);
+        identity.addView(eyebrow);
+        TextView name = text(hunterName, 25, Color.WHITE);
+        name.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        identity.addView(name);
+        identity.addView(text("ID  " + hunterId(), 10, muted));
+        heroTop.addView(identity, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView rankBadge = text("RANK\n" + rank(), 17, rankAccentColor());
+        rankBadge.setGravity(Gravity.CENTER);
+        rankBadge.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        rankBadge.setPadding(dp(17), dp(9), dp(17), dp(9));
+        rankBadge.setBackground(box(Color.rgb(11, 31, 54)));
+        heroTop.addView(rankBadge);
+        hero.addView(heroTop);
+        spaceOn(hero, 16);
 
+        LinearLayout levelRow = new LinearLayout(this);
+        levelRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView levelText = text("LEVEL  " + level, 14, Color.WHITE);
+        levelText.setTypeface(null, Typeface.BOLD);
+        levelRow.addView(levelText, new LinearLayout.LayoutParams(0, -2, 1));
+        levelRow.addView(text(exp + " / " + expRequiredForLevel() + " EXP", 11, BLUE));
+        hero.addView(levelRow);
+        spaceOn(hero, 8);
+        ProgressBar expBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        expBar.setMax(Math.max(1, expRequiredForLevel()));
+        expBar.setProgress(Math.min(exp, expRequiredForLevel()));
+        expBar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));
+        expBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(20, 42, 65)));
+        hero.addView(expBar, new LinearLayout.LayoutParams(-1, dp(8)));
+        spaceOn(hero, 12);
+
+        LinearLayout stats = new LinearLayout(this);
+        stats.setOrientation(LinearLayout.HORIZONTAL);
+        stats.setGravity(Gravity.CENTER_VERTICAL);
+        stats.addView(statTile("TOTAL EXP", String.valueOf(totalExp)), new LinearLayout.LayoutParams(0, -2, 1));
+        View divider = new View(this);
+        divider.setBackgroundColor(line);
+        stats.addView(divider, new LinearLayout.LayoutParams(dp(1), dp(32)));
+        stats.addView(statTile("HUNTER RANK", rank()), new LinearLayout.LayoutParams(0, -2, 1));
+        hero.addView(stats);
+        root.addView(hero, new LinearLayout.LayoutParams(-1, -2));
+        spaceOn(root, 18);
+
+        // Mission briefing header
+        LinearLayout section = new LinearLayout(this);
+        section.setGravity(Gravity.CENTER_VERTICAL);
+        TextView sectionTitle = text("▰  " + tr("PANEL SISTEM", "SYSTEM PANEL"), 12, Color.WHITE);
+        sectionTitle.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        sectionTitle.setLetterSpacing(0.12f);
+        section.addView(sectionTitle, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView sectionCode = text("SYS // 07", 9, muted);
+        section.addView(sectionCode);
+        root.addView(section);
+        spaceOn(root, 9);
+
+        // Existing feature pages are retained; only the surrounding interface is rebuilt.
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(2, 2, 2, 2);
+        page.setPadding(0, dp(2), 0, dp(5));
         root.addView(page, new LinearLayout.LayoutParams(-1, -2));
         showMenuContent();
 
-        TextView footer = text("HUNTER SYSTEM  •  BUILD V5  •  STAY CONSISTENT", 10, Color.rgb(90, 160, 205));
+        TextView footer = text("HUNTER SYSTEM  •  PERSONAL GROWTH PROTOCOL", 8, muted);
         footer.setGravity(Gravity.CENTER);
+        footer.setLetterSpacing(0.10f);
         root.addView(footer);
 
-        FrameLayout stage = new FrameLayout(this);
-        stage.setBackgroundColor(Color.rgb(2, 7, 18));
-        stage.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
-        HologramTransitionView transition = new HologramTransitionView(this);
-        stage.addView(transition, new FrameLayout.LayoutParams(-1, -1));
-        setContentView(stage);
+        shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        // Fixed bottom command dock replaces the old horizontal menu rail.
+        LinearLayout dock = new LinearLayout(this);
+        dock.setGravity(Gravity.CENTER);
+        dock.setOrientation(LinearLayout.HORIZONTAL);
+        dock.setPadding(dp(7), dp(8), dp(7), dp(8));
+        dock.setBackground(box(Color.rgb(5, 14, 29)));
+        String[] dockLabels = {"⌂\n" + tr("SISTEM", "HOME"), "◇\n" + tr("MISI", "QUEST"), "▣\n" + tr("LATIHAN", "TRAIN"), "⌖\nJOG", "•••\n" + tr("LAINNYA", "MORE")};
+        String[] dockKeys = {"SYSTEM", "QUEST", "TRAINING", "JOGGING", "MORE"};
+        for (int i = 0; i < dockKeys.length; i++) {
+            final String key = dockKeys[i];
+            boolean selected = currentMenu.equals(key) || ("SYSTEM".equals(key) && "STATUS".equals(currentMenu));
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setGravity(Gravity.CENTER);
+            item.setPadding(dp(3), dp(5), dp(3), dp(5));
+            TextView label = text(dockLabels[i], 9, selected ? Color.WHITE : muted);
+            label.setGravity(Gravity.CENTER);
+            label.setLineSpacing(0, 0.92f);
+            item.addView(label);
+            if (selected) {
+                View indicator = new View(this);
+                indicator.setBackgroundColor(BLUE);
+                LinearLayout.LayoutParams indicatorParams = new LinearLayout.LayoutParams(dp(22), dp(2));
+                indicatorParams.topMargin = dp(4);
+                item.addView(indicator, indicatorParams);
+            }
+            dock.addView(item, new LinearLayout.LayoutParams(0, dp(48), 1));
+            item.setOnClickListener(v -> {
+                if ("MORE".equals(key)) {
+                    showMoreSystemPages();
+                } else {
+                    currentMenu = key;
+                    buildUI();
+                }
+            });
+            item.setOnTouchListener((v, event) -> {
+                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) v.animate().scaleX(0.94f).scaleY(0.94f).setDuration(80).start();
+                if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) v.animate().scaleX(1f).scaleY(1f).setDuration(100).start();
+                return false;
+            });
+        }
+        shell.addView(dock, new LinearLayout.LayoutParams(-1, -2));
+        setContentView(shell);
         applySystemClickAnimations(scroll);
         scroll.setAlpha(0f);
-        scroll.setScaleX(0.985f);
-        scroll.setScaleY(0.985f);
-        scroll.setTranslationY(12f);
-        scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(motionDuration(360)).start();
-        transition.play();
+        scroll.setTranslationY(dp(12));
+        scroll.animate().alpha(1f).translationY(0f).setDuration(motionDuration(300)).start();
+    }
+
+    View statTile(String label, String value) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        TextView valueView = text(value, 17, Color.WHITE);
+        valueView.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        tile.addView(valueView);
+        TextView labelView = text(label, 8, Color.rgb(111, 159, 193));
+        labelView.setLetterSpacing(0.08f);
+        tile.addView(labelView);
+        return tile;
+    }
+
+    void showMoreSystemPages() {
+        String[] labels = {
+            tr("STATUS HUNTER", "HUNTER STATUS"), tr("INVENTORI", "INVENTORY"),
+            tr("DOA & WAKTU", "PRAYER & TIME"), tr("STATISTIK", "ANALYTICS"),
+            tr("PRESTASI", "ACHIEVEMENTS"), tr("TENTANG", "ABOUT"), tr("PENGATURAN", "SETTINGS")
+        };
+        String[] keys = {"STATUS", "INVENTORY", "PRAYER", "ANALYTICS", "ACHIEVEMENTS", "ABOUT", "SETTINGS"};
+        new AlertDialog.Builder(this)
+            .setTitle(tr("SEMUA MENU SISTEM", "ALL SYSTEM PAGES"))
+            .setItems(labels, (dialog, which) -> { currentMenu = keys[which]; buildUI(); })
+            .setNegativeButton(tr("TUTUP", "CLOSE"), null)
+            .show();
+    }
+
+    int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     void spaceOn(LinearLayout target, int height) {
