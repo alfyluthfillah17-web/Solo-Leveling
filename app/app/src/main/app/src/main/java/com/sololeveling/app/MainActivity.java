@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     int str, agi, vit, intel;
 
     LinearLayout page;
-    String currentMenu = "SYSTEM";
+    String currentMenu = "HOME";
     String hunterName = "HUNTER";
     String avatarUri = "";
     String language = "id";
@@ -107,8 +107,8 @@ public class MainActivity extends Activity {
         }
     };
 
-    final int BLUE = Color.rgb(35,190,255);
-    final int BG = Color.rgb(1,4,13);
+    final int BLUE = Color.rgb(0,170,255);
+    final int BG = Color.rgb(3,8,25);
 
     String[] push = {
         "Dumbbell Chest Press",
@@ -685,97 +685,110 @@ public class MainActivity extends Activity {
     }
 
     // ===== SOLO LEVELING V5 : HOLOGRAPHIC INTERFACE =====
-    // ===== SHADOW BLUE : UNIFIED HUNTER SYSTEM INTERFACE =====
+    // ===== SHADOW BLUE V8 : REDESIGNED HUNTER INTERFACE =====
     void buildUI() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
         scroll.setBackgroundColor(Color.rgb(1, 4, 13));
-        scroll.setVerticalScrollBarEnabled(false);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(12), dp(14), dp(12), dp(24));
+        root.setPadding(dp(14), dp(12), dp(14), dp(20));
         root.setBackgroundColor(Color.rgb(1, 4, 13));
         scroll.addView(root);
 
-        // Brand panel: abstract shadow energy only, no character artwork.
-        HoloFrameLayout brandPanel = new HoloFrameLayout(this);
-        brandPanel.setPadding(dp(12), dp(18), dp(12), dp(16));
-        TextView brand = text("S O L O   L E V E L I N G", 25, Color.WHITE);
+        // Header / brand
+        TextView brand = text("S O L O   L E V E L I N G", 23, Color.WHITE);
         brand.setGravity(Gravity.CENTER);
         brand.setTypeface(Typeface.create("serif", Typeface.BOLD));
         brand.setShadowLayer(18, 0, 0, BLUE);
-        brandPanel.addView(brand);
-        TextView sub = text("H U N T E R   S Y S T E M", 11, Color.rgb(125, 211, 255));
-        sub.setGravity(Gravity.CENTER);
-        sub.setLetterSpacing(0.18f);
-        brandPanel.addView(sub);
-        TextView tagline = text(tr("SHADOW ENERGY // REAL LIFE PROTOCOL", "SHADOW ENERGY // REAL LIFE PROTOCOL"), 9, Color.rgb(75, 157, 220));
-        tagline.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams tagLp = new LinearLayout.LayoutParams(-1, -2);
-        tagLp.topMargin = dp(8);
-        brandPanel.addView(tagline, tagLp);
-        root.addView(brandPanel, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(brand);
+        TextView subtitle = text("H U N T E R   S Y S T E M   //   SHADOW BLUE", 9, Color.rgb(80, 190, 255));
+        subtitle.setGravity(Gravity.CENTER);
+        root.addView(subtitle);
         spaceOn(root, 12);
 
-        HoloFrameLayout statusStrip = new HoloFrameLayout(this);
-        statusStrip.setPadding(dp(10), dp(10), dp(10), dp(10));
-        TextView strip = text("● " + tr("SYSTEM ONLINE", "SYSTEM ONLINE") + "     " + hunterName +
-            "     RANK " + rank() + "  /  LV." + level, 12, Color.WHITE);
-        strip.setGravity(Gravity.CENTER);
-        strip.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        statusStrip.addView(strip);
-        root.addView(statusStrip, new LinearLayout.LayoutParams(-1, -2));
-        spaceOn(root, 12);
-
-        String[] labels = {
-            "▥  "+tr("STATUS","STATUS"), "▤  "+tr("MISI","QUEST"),
-            "⚔  "+tr("LATIHAN","TRAINING"), "▣  "+tr("INVENTORI","INVENTORY"),
-            "⌖  "+tr("JOGGING","JOGGING"), "▦  "+tr("STATISTIK","ANALYTICS"),
-            "✦  "+tr("PRAYER QUEST","PRAYER QUEST"), "🏅  "+tr("PRESTASI","ACHIEVEMENTS"),
-            "⚙  "+tr("SISTEM","SYSTEM"), "◈  "+tr("TENTANG","ABOUT"),
-            "☷  "+tr("PENGATURAN","SETTINGS")
-        };
-        String[] keys = {"STATUS", "QUEST", "TRAINING", "INVENTORY", "JOGGING",
-            "ANALYTICS", "PRAYER", "ACHIEVEMENTS", "SYSTEM", "ABOUT", "SETTINGS"};
-
-        HoloFrameLayout menuFrame = new HoloFrameLayout(this);
-        menuFrame.setPadding(dp(7), dp(9), dp(7), dp(9));
-        LinearLayout menuColumn = new LinearLayout(this);
-        menuColumn.setOrientation(LinearLayout.VERTICAL);
-        for (int i = 0; i < keys.length; i += 2) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            for (int j = i; j < Math.min(i + 2, keys.length); j++) {
-                final String key = keys[j];
-                Button b = holoButton(labels[j]);
-                b.setTextSize(13);
-                b.setOnClickListener(v -> { currentMenu = key; buildUI(); });
-                LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, dp(52), 1);
-                bp.setMargins(dp(3), dp(3), dp(3), dp(3));
-                row.addView(b, bp);
-            }
-            if ((keys.length % 2 == 1) && i + 1 == keys.length - 1) {
-                View spacer = new View(this);
-                row.addView(spacer, new LinearLayout.LayoutParams(0, dp(52), 1));
-            }
-            menuColumn.addView(row);
-        }
-        menuFrame.addView(menuColumn);
-        root.addView(menuFrame, new LinearLayout.LayoutParams(-1, -2));
+        // Hunter identity strip
+        HoloFrameLayout identity = new HoloFrameLayout(this);
+        identity.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout identityRow = new LinearLayout(this);
+        identityRow.setGravity(Gravity.CENTER_VERTICAL);
+        identityRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView sigil = text("✦", 30, BLUE);
+        sigil.setGravity(Gravity.CENTER);
+        identityRow.addView(sigil, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout identityText = new LinearLayout(this);
+        identityText.setOrientation(LinearLayout.VERTICAL);
+        TextView hunter = text(hunterName + "   //   RANK " + rank(), 14, Color.WHITE);
+        hunter.setTypeface(null, Typeface.BOLD);
+        TextView levelText = text("LEVEL " + level + "     •     EXP " + exp + " / " + expRequiredForLevel(), 11, Color.rgb(135, 210, 255));
+        identityText.addView(hunter);
+        identityText.addView(levelText);
+        identityRow.addView(identityText, new LinearLayout.LayoutParams(0, -2, 1));
+        Button edit = holoButton("✎");
+        edit.setMinWidth(dp(42));
+        edit.setOnClickListener(v -> showProfileOptions());
+        identityRow.addView(edit, new LinearLayout.LayoutParams(dp(46), dp(42)));
+        identity.addView(identityRow);
+        ProgressBar expBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        expBar.setMax(Math.max(1, expRequiredForLevel()));
+        expBar.setProgress(Math.min(exp, expRequiredForLevel()));
+        expBar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));
+        expBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(20, 45, 70)));
+        LinearLayout.LayoutParams expLp = new LinearLayout.LayoutParams(-1, dp(5));
+        expLp.topMargin = dp(7);
+        identity.addView(expBar, expLp);
+        root.addView(identity, new LinearLayout.LayoutParams(-1, -2));
         spaceOn(root, 12);
 
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(2), dp(2), dp(2), dp(2));
-        root.addView(page, new LinearLayout.LayoutParams(-1, -2));
-        showMenuContent();
+        page.setPadding(0, dp(2), 0, dp(2));
 
-        TextView footer = text("◆ SHADOW BLUE INTERFACE  •  HUNTER SYSTEM ◆", 9, Color.rgb(63, 151, 205));
+        if ("HOME".equals(currentMenu)) {
+            addDashboard(root);
+        } else {
+            LinearLayout pageHeader = new LinearLayout(this);
+            pageHeader.setGravity(Gravity.CENTER_VERTICAL);
+            Button back = holoButton("‹");
+            back.setTextSize(27);
+            pageHeader.addView(back, new LinearLayout.LayoutParams(dp(52), dp(44)));
+            back.setOnClickListener(v -> { currentMenu = "HOME"; buildUI(); });
+            TextView pageTitle = text(menuTitle(currentMenu), 17, Color.WHITE);
+            pageTitle.setGravity(Gravity.CENTER);
+            pageTitle.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            pageHeader.addView(pageTitle, new LinearLayout.LayoutParams(0, dp(44), 1));
+            root.addView(pageHeader);
+            root.addView(page, new LinearLayout.LayoutParams(-1, -2));
+            showMenuContent();
+        }
+
+        // Compact persistent navigation, matching the reference mockup.
+        HoloFrameLayout navFrame = new HoloFrameLayout(this);
+        navFrame.setPadding(dp(4), dp(5), dp(4), dp(5));
+        LinearLayout nav = new LinearLayout(this);
+        nav.setGravity(Gravity.CENTER);
+        String[] navLabels = {"⌂\nBeranda", "▤\nCatatan", "◷\nAlarm", "◴\nRiwayat", "⚙\nPengaturan"};
+        String[] navKeys = {"HOME", "QUEST", "SETTINGS", "ANALYTICS", "SETTINGS"};
+        for (int i = 0; i < navLabels.length; i++) {
+            final String key = navKeys[i];
+            Button item = holoButton(navLabels[i]);
+            item.setTextSize(9);
+            item.setPadding(0, dp(3), 0, dp(3));
+            nav.addView(item, new LinearLayout.LayoutParams(0, dp(52), 1));
+            item.setOnClickListener(v -> { currentMenu = key; buildUI(); });
+        }
+        navFrame.addView(nav);
+        LinearLayout.LayoutParams navLp = new LinearLayout.LayoutParams(-1, -2);
+        navLp.topMargin = dp(10);
+        root.addView(navFrame, navLp);
+
+        TextView footer = text("HUNTER SYSTEM  •  SHADOW BLUE  •  V8", 9, Color.rgb(55, 125, 175));
         footer.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams footerLp = new LinearLayout.LayoutParams(-1, -2);
-        footerLp.topMargin = dp(12);
-        root.addView(footer, footerLp);
+        LinearLayout.LayoutParams footLp = new LinearLayout.LayoutParams(-1, -2);
+        footLp.topMargin = dp(10);
+        root.addView(footer, footLp);
 
         FrameLayout stage = new FrameLayout(this);
         stage.setBackgroundColor(Color.rgb(1, 4, 13));
@@ -788,9 +801,82 @@ public class MainActivity extends Activity {
         scroll.setScaleX(0.985f);
         scroll.setScaleY(0.985f);
         scroll.setTranslationY(dp(10));
-        scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
-            .setDuration(motionDuration(380)).start();
+        scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(motionDuration(320)).start();
         transition.play();
+    }
+
+    private String menuTitle(String key) {
+        if ("STATUS".equals(key)) return tr("STATUS", "STATUS");
+        if ("QUEST".equals(key)) return tr("MISI HARIAN", "DAILY QUESTS");
+        if ("TRAINING".equals(key)) return tr("LATIHAN (PPL)", "TRAINING (PPL)");
+        if ("INVENTORY".equals(key)) return tr("INVENTORI", "INVENTORY");
+        if ("JOGGING".equals(key)) return "JOGGING";
+        if ("PRAYER".equals(key)) return "PRAYER QUEST";
+        if ("ANALYTICS".equals(key)) return tr("STATISTIK", "ANALYTICS");
+        if ("ACHIEVEMENTS".equals(key)) return tr("PRESTASI", "ACHIEVEMENTS");
+        if ("ABOUT".equals(key)) return tr("TENTANG", "ABOUT");
+        if ("SETTINGS".equals(key)) return tr("PENGATURAN", "SETTINGS");
+        return "HUNTER SYSTEM";
+    }
+
+    private void addDashboard(LinearLayout root) {
+        HoloFrameLayout welcome = new HoloFrameLayout(this);
+        welcome.setPadding(dp(14), dp(12), dp(14), dp(12));
+        TextView core = text("✦", 42, BLUE);
+        core.setGravity(Gravity.CENTER);
+        core.setShadowLayer(22, 0, 0, BLUE);
+        welcome.addView(core);
+        TextView message = text(tr("SISTEM HUNTER AKTIF", "HUNTER SYSTEM ONLINE"), 16, Color.WHITE);
+        message.setGravity(Gravity.CENTER);
+        message.setTypeface(null, Typeface.BOLD);
+        welcome.addView(message);
+        TextView sub = text(tr("Selesaikan misi. Bangun kekuatan. Lampaui batasmu.", "Complete quests. Build strength. Surpass your limits."), 11, Color.rgb(160, 215, 255));
+        sub.setGravity(Gravity.CENTER);
+        welcome.addView(sub);
+        root.addView(welcome, new LinearLayout.LayoutParams(-1, -2));
+        spaceOn(root, 10);
+
+        String[] labels = {
+            "▥\\nSTATUS", "▤\\nMISI HARIAN",
+            "⚔\\nLATIHAN", "▣\\nINVENTORI",
+            "⌖\\nJOGGING", "▦\\nSTATISTIK",
+            "✦\\nPRAYER QUEST", "🏆\\nPRESTASI",
+            "⚙\\nPENGATURAN", "ⓘ\\nTENTANG"
+        };
+        String[] keys = {"STATUS","QUEST","TRAINING","INVENTORY","JOGGING","ANALYTICS","PRAYER","ACHIEVEMENTS","SETTINGS","ABOUT"};
+        for (int i = 0; i < keys.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int j = i; j < Math.min(i + 2, keys.length); j++) {
+                final String key = keys[j];
+                Button tile = holoButton(labels[j]);
+                tile.setTextSize(14);
+                tile.setMinHeight(dp(66));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(70), 1);
+                lp.setMargins(dp(3), dp(3), dp(3), dp(3));
+                row.addView(tile, lp);
+                tile.setOnClickListener(v -> { currentMenu = key; buildUI(); });
+            }
+            root.addView(row);
+        }
+        spaceOn(root, 8);
+        HoloFrameLayout summary = panelDetached(tr("STATUS HUNTER", "HUNTER STATUS"));
+        addPanelText(summary, "RANK " + rank() + "     •     LEVEL " + level + "\\nTOTAL EXP : " + totalExp, 13, Color.WHITE);
+        root.addView(summary, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(page, new LinearLayout.LayoutParams(-1, -2));
+        addProfileCard();
+    }
+
+    private HoloFrameLayout panelDetached(String title) {
+        HoloFrameLayout frame = new HoloFrameLayout(this);
+        frame.setPadding(dp(12), dp(10), dp(12), dp(10));
+        if (title != null) {
+            TextView heading = text("✦  " + title, 14, BLUE);
+            heading.setGravity(Gravity.CENTER);
+            heading.setTypeface(null, Typeface.BOLD);
+            frame.addView(heading);
+        }
+        return frame;
     }
 
     void spaceOn(LinearLayout target, int height) {
@@ -805,7 +891,11 @@ public class MainActivity extends Activity {
         b.setTextSize(13);
         b.setAllCaps(false);
         b.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        b.setBackground(box(Color.rgb(4, 22, 48)));
+        b.setBackground(box(Color.rgb(3, 15, 34)));
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            b.setBackgroundTintList(null);
+            b.setStateListAnimator(null);
+        }
         b.setPadding(4, 2, 4, 2);
         return b;
     }
@@ -847,6 +937,7 @@ public class MainActivity extends Activity {
             case "ACHIEVEMENTS": showAchievementsMenu(); break;
             case "ABOUT": showAboutMenu(); break;
             case "SETTINGS": showSettingsMenu(); break;
+            case "HOME": showSystemMenu(); break;
             default: showSystemMenu(); break;
         }
     }
@@ -1063,16 +1154,16 @@ public class MainActivity extends Activity {
     }
 
     void showJoggingMenu() {
-        HoloFrameLayout p = panel(tr("JOGGING / GPS TRACKER", "JOGGING / GPS TRACKER"));
-        addPanelText(p, tr("Peta rute GPS real-time dengan tampilan gelap dan jalur Shadow Blue.",
-            "Real-time GPS route map with a dark basemap and Shadow Blue track."), 12, Color.rgb(185, 218, 242));
-
+        HoloFrameLayout p = panel(tr("JOGGING QUEST / GPS DUNIA NYATA", "JOGGING QUEST / REAL-WORLD GPS"));
+        addPanelText(p, tr("Peta OpenStreetMap dan rekaman jalur GPS. Izinkan akses lokasi saat diminta.", "OpenStreetMap and GPS route recording. Allow location access when requested."), 12, Color.WHITE);
         joggingMap = new WebView(this);
         joggingMap.getSettings().setJavaScriptEnabled(true);
-        joggingMap.setBackgroundColor(Color.rgb(2, 8, 20));
+        joggingMap.setBackgroundColor(Color.rgb(6, 19, 38));
         joggingMap.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                // Restore the complete saved route in one operation. This avoids
+                // repeatedly moving the camera while replaying older GPS points.
                 StringBuilder savedRoute = new StringBuilder("[");
                 for (int i = 0; i < joggingPoints.size(); i++) {
                     double[] point = joggingPoints.get(i);
@@ -1083,49 +1174,14 @@ public class MainActivity extends Activity {
                 view.evaluateJavascript("restoreTrack(" + savedRoute + ")", null);
             }
         });
-        LinearLayout.LayoutParams mapLp = new LinearLayout.LayoutParams(-1, dp(270));
-        mapLp.setMargins(0, dp(8), 0, dp(10));
-        p.addView(joggingMap, mapLp);
-        joggingMap.loadDataWithBaseURL("https://basemaps.cartocdn.com", mapHtml(), "text/html", "UTF-8", null);
-
-        // Live HUD metrics, styled as compact Strava-like data tiles.
-        LinearLayout metricRow1 = new LinearLayout(this);
-        metricRow1.setOrientation(LinearLayout.HORIZONTAL);
-        addJogMetric(metricRow1, tr("JARAK", "DISTANCE"),
-            String.format(Locale.US, "%.2f km", joggingMeters / 1000.0), true);
-        long elapsed = Math.max(0L, (joggingElapsedBeforePause +
-            (joggingActive ? System.currentTimeMillis() - joggingStart : 0L)) / 1000L);
-        addJogMetric(metricRow1, tr("DURASI", "TIME"),
-            String.format(Locale.US, "%02d:%02d:%02d", elapsed / 3600, (elapsed % 3600) / 60, elapsed % 60), false);
-        p.addView(metricRow1);
-
-        LinearLayout metricRow2 = new LinearLayout(this);
-        metricRow2.setOrientation(LinearLayout.HORIZONTAL);
-        double km = joggingMeters / 1000.0;
-        double pace = km > 0.01 ? (elapsed / 60.0) / km : 0.0;
-        int paceMin = (int) pace;
-        int paceSec = (int) Math.round((pace - paceMin) * 60.0);
-        if (paceSec >= 60) { paceMin++; paceSec = 0; }
-        String paceLabel = km > 0.01 ? String.format(Locale.US, "%d:%02d /km", paceMin, paceSec) : "--:-- /km";
-        addJogMetric(metricRow2, tr("PACE RATA-RATA", "AVG. PACE"), paceLabel, false);
-        addJogMetric(metricRow2, tr("KALORI (EST.)", "CALORIES (EST.)"),
-            String.format(Locale.US, "%d kcal", (int)Math.round(km * 60.0)), true);
-        p.addView(metricRow2);
-
-        joggingStats = text(jogStatsText(), 11, Color.rgb(151, 207, 239));
-        joggingStats.setPadding(dp(10), dp(8), dp(10), dp(8));
-        joggingStats.setBackground(box(Color.rgb(3, 14, 32)));
-        LinearLayout.LayoutParams statsLp = new LinearLayout.LayoutParams(-1, -2);
-        statsLp.topMargin = dp(8);
-        p.addView(joggingStats, statsLp);
-
-        LinearLayout controls = new LinearLayout(this);
-        controls.setOrientation(LinearLayout.HORIZONTAL);
-        Button start = holoButton(joggingActive ? tr("JEDA", "PAUSE") :
-            (joggingElapsedBeforePause > 0 ? tr("LANJUTKAN", "RESUME") : tr("MULAI LARI", "START RUN")));
+        joggingMap.loadDataWithBaseURL("https://www.openstreetmap.org", mapHtml(), "text/html", "UTF-8", null);
+        p.addView(joggingMap, new LinearLayout.LayoutParams(-1, 300));
+        joggingStats = text(jogStatsText(), 14, Color.WHITE); p.addView(joggingStats);
+        LinearLayout controls = new LinearLayout(this); controls.setOrientation(LinearLayout.HORIZONTAL);
+        Button start = holoButton(joggingActive ? tr("JEDA", "PAUSE") : (joggingElapsedBeforePause > 0 ? tr("LANJUTKAN", "RESUME") : tr("MULAI", "START")));
         Button finish = holoButton(tr("SELESAI", "FINISH"));
-        controls.addView(start, new LinearLayout.LayoutParams(0, dp(50), 1));
-        controls.addView(finish, new LinearLayout.LayoutParams(0, dp(50), 1));
+        controls.addView(start,new LinearLayout.LayoutParams(0,-2,1));
+        controls.addView(finish,new LinearLayout.LayoutParams(0,-2,1));
         p.addView(controls);
         start.setOnClickListener(v -> {
             if (!hasLocationPermission()) requestLocationPermission();
@@ -1134,52 +1190,24 @@ public class MainActivity extends Activity {
             buildUI();
         });
         finish.setOnClickListener(v -> finishJogging());
-
         HoloFrameLayout history = panel(tr("RIWAYAT JOGGING", "JOGGING HISTORY"));
-        addPanelText(history, save.getString("jog_history",
-            tr("Belum ada rekaman. Mulai jogging untuk menyimpan rute pertamamu.",
-               "No sessions yet. Start jogging to save your first route.")), 12, Color.WHITE);
-    }
-
-    void addJogMetric(LinearLayout row, String label, String value, boolean accent) {
-        HoloFrameLayout tile = new HoloFrameLayout(this);
-        tile.setPadding(dp(9), dp(9), dp(9), dp(9));
-        TextView title = text(label, 9, Color.rgb(105, 190, 238));
-        title.setGravity(Gravity.CENTER);
-        tile.addView(title);
-        TextView number = text(value, 18, accent ? Color.rgb(69, 213, 255) : Color.WHITE);
-        number.setGravity(Gravity.CENTER);
-        number.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        number.setShadowLayer(8, 0, 0, Color.rgb(0, 100, 255));
-        tile.addView(number);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(68), 1);
-        lp.setMargins(dp(3), dp(3), dp(3), dp(3));
-        row.addView(tile, lp);
+        addPanelText(history, save.getString("jog_history", tr("Belum ada rekaman.", "No recorded sessions yet.")), 12, Color.WHITE);
     }
 
     String mapHtml() {
         return "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'>"
             + "<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>"
             + "<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>"
-            + "<style>html,body,#map{height:100%;width:100%;margin:0;background:#020814}"
-            + ".leaflet-control-attribution{background:rgba(2,8,20,.75)!important;color:#78bce8!important}"
-            + ".leaflet-control-attribution a{color:#39caff!important}"
-            + ".leaflet-bar a{background:#061a32!important;color:#6bdcff!important;border-color:#087bb8!important}"
-            + ".leaflet-container{font:11px sans-serif}</style></head>"
+            + "<style>html,body,#map{height:100%;width:100%;margin:0;background:#061326}</style></head>"
             + "<body><div id='map'></div><script>"
             + "var map=L.map('map',{zoomControl:true}).setView([-2.5,118],4);"
-            + "L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',"
-            + "{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);"
-            + "var glow=L.polyline([],{color:'#008cff',weight:12,opacity:.28,lineCap:'round'}).addTo(map);"
-            + "var line=L.polyline([],{color:'#36d8ff',weight:5,opacity:1,lineCap:'round'}).addTo(map);"
-            + "var marker=null,startMarker=null;"
-            + "function setMarker(p){if(!marker)marker=L.circleMarker(p,{radius:7,color:'#fff',weight:2,fillColor:'#20d7ff',fillOpacity:1}).addTo(map);else marker.setLatLng(p);}"
-            + "function updateTrack(lat,lon){var p=[lat,lon];line.addLatLng(p);glow.addLatLng(p);map.setView(p,17);setMarker(p);"
-            + "if(!startMarker)startMarker=L.circleMarker(p,{radius:6,color:'#fff',weight:2,fillColor:'#20e88a',fillOpacity:1}).addTo(map);}"
-            + "function restoreTrack(points){line.setLatLngs(points||[]);glow.setLatLngs(points||[]);if(points&&points.length){setMarker(points[points.length-1]);"
-            + "if(points.length>1){startMarker=L.circleMarker(points[0],{radius:6,color:'#fff',weight:2,fillColor:'#20e88a',fillOpacity:1}).addTo(map);"
-            + "var bounds=line.getBounds();if(bounds.isValid())map.fitBounds(bounds.pad(0.18));}else map.setView(points[0],17);}}"
-            + "setTimeout(function(){map.invalidateSize();},300);</script></body></html>";
+            + "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);"
+            + "var line=L.polyline([],{color:'#00c8ff',weight:5,opacity:.95}).addTo(map);var marker=null;"
+            + "function setMarker(p){if(!marker)marker=L.circleMarker(p,{radius:8,color:'#fff',weight:2,fillColor:'#00c8ff',fillOpacity:1}).addTo(map);else marker.setLatLng(p);}"
+            + "function updateTrack(lat,lon){var p=[lat,lon];line.addLatLng(p);map.setView(p,17);setMarker(p);}"
+            + "function restoreTrack(points){line.setLatLngs(points||[]);if(points&&points.length){setMarker(points[points.length-1]);"
+            + "if(points.length>1){var bounds=line.getBounds();if(bounds.isValid())map.fitBounds(bounds.pad(0.15));}else map.setView(points[0],17);}}"
+            + "setTimeout(function(){map.invalidateSize();},250);</script></body></html>";
     }
 
     boolean hasLocationPermission() { return checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED; }
@@ -1937,7 +1965,11 @@ public class MainActivity extends Activity {
         panel.addView(glitch);
         TextView laugh = text("H A H A H A H !", 25, Color.rgb(255, 35, 65));
         laugh.setGravity(Gravity.CENTER);
-        laugh.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            laugh.setTypeface(Typeface.create("sans-serif-condensed", 900, false));
+        } else {
+            laugh.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        }
         panel.addView(laugh);
         TextView body = text(message, 15, Color.WHITE);
         body.setPadding(8, 12, 8, 8);
