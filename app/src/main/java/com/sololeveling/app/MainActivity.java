@@ -580,17 +580,11 @@ public class MainActivity extends Activity {
         welcome.setGravity(Gravity.CENTER);
         welcome.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         TextView detail = text(
-            "Player authentication complete.
-
-" + hunterName + ", your journey begins now.
-" +
+            "Player authentication complete.\n\n" +
+            hunterName + ", your journey begins now.\n" +
             "Every quest you complete will make you stronger. Train with discipline, " +
-            "protect your limits, and never forget your purpose.
-
-" +
-            "[ DAILY QUESTS ARE READY ]
-
-" +
+            "protect your limits, and never forget your purpose.\n\n" +
+            "[ DAILY QUESTS ARE READY ]\n\n" +
             "LEVEL  " + level + "     RANK  " + rank(),
             14, Color.rgb(220, 240, 255));
         detail.setGravity(Gravity.CENTER);
