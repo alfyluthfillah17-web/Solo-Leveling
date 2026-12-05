@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     int str, agi, vit, intel;
 
     LinearLayout page;
-    String currentMenu = "HOME";
+    String currentMenu = "SYSTEM";
     String hunterName = "HUNTER";
     String avatarUri = "";
     String language = "id";
@@ -685,163 +685,126 @@ public class MainActivity extends Activity {
     }
 
     // ===== SOLO LEVELING V5 : HOLOGRAPHIC INTERFACE =====
-    // ===== SHADOW BLUE V8 : REDESIGNED HUNTER INTERFACE =====
     void buildUI() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setClipToPadding(false);
-        scroll.setBackgroundColor(Color.rgb(1, 4, 13));
+        scroll.setBackgroundColor(BG);
+        scroll.setVerticalScrollBarEnabled(false);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(14), dp(12), dp(14), dp(20));
-        root.setBackgroundColor(Color.rgb(1, 4, 13));
+        root.setPadding(dp(12), dp(14), dp(12), dp(22));
+        root.setBackgroundColor(BG);
         scroll.addView(root);
 
-        // Header / brand
-        TextView brand = text("S O L O   L E V E L I N G", 23, Color.WHITE);
-        brand.setGravity(Gravity.CENTER);
-        brand.setTypeface(Typeface.create("serif", Typeface.BOLD));
-        brand.setShadowLayer(18, 0, 0, BLUE);
-        root.addView(brand);
-        TextView subtitle = text("H U N T E R   S Y S T E M   //   SHADOW BLUE", 9, Color.rgb(80, 190, 255));
-        subtitle.setGravity(Gravity.CENTER);
-        root.addView(subtitle);
-        spaceOn(root, 12);
+        if ("SYSTEM".equals(currentMenu)) {
+            TextView brand = text("S O L O   L E V E L I N G", 25, Color.WHITE);
+            brand.setGravity(Gravity.CENTER);
+            brand.setLetterSpacing(0.18f);
+            brand.setTypeface(Typeface.create("serif", Typeface.BOLD));
+            brand.setShadowLayer(18, 0, 0, BLUE);
+            root.addView(brand, new LinearLayout.LayoutParams(-1, dp(42)));
 
-        // Hunter identity strip
-        HoloFrameLayout identity = new HoloFrameLayout(this);
-        identity.setPadding(dp(12), dp(10), dp(12), dp(10));
-        LinearLayout identityRow = new LinearLayout(this);
-        identityRow.setGravity(Gravity.CENTER_VERTICAL);
-        identityRow.setOrientation(LinearLayout.HORIZONTAL);
-        TextView sigil = text("✦", 30, BLUE);
-        sigil.setGravity(Gravity.CENTER);
-        identityRow.addView(sigil, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        LinearLayout identityText = new LinearLayout(this);
-        identityText.setOrientation(LinearLayout.VERTICAL);
-        TextView hunter = text(hunterName + "   //   RANK " + rank(), 14, Color.WHITE);
-        hunter.setTypeface(null, Typeface.BOLD);
-        TextView levelText = text("LEVEL " + level + "     •     EXP " + exp + " / " + expRequiredForLevel(), 11, Color.rgb(135, 210, 255));
-        identityText.addView(hunter);
-        identityText.addView(levelText);
-        identityRow.addView(identityText, new LinearLayout.LayoutParams(0, -2, 1));
-        Button edit = holoButton("✎");
-        edit.setMinWidth(dp(42));
-        edit.setOnClickListener(v -> showProfileOptions());
-        identityRow.addView(edit, new LinearLayout.LayoutParams(dp(46), dp(42)));
-        identity.addView(identityRow);
-        ProgressBar expBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        expBar.setMax(Math.max(1, expRequiredForLevel()));
-        expBar.setProgress(Math.min(exp, expRequiredForLevel()));
-        expBar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));
-        expBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(20, 45, 70)));
-        LinearLayout.LayoutParams expLp = new LinearLayout.LayoutParams(-1, dp(5));
-        expLp.topMargin = dp(7);
-        identity.addView(expBar, expLp);
-        root.addView(identity, new LinearLayout.LayoutParams(-1, -2));
-        spaceOn(root, 12);
+            TextView sub = text("H U N T E R   S Y S T E M", 10, BLUE);
+            sub.setGravity(Gravity.CENTER);
+            sub.setLetterSpacing(0.28f);
+            root.addView(sub);
+            spaceOn(root, 12);
 
-        page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(0, dp(2), 0, dp(2));
-
-        if ("HOME".equals(currentMenu)) {
-            addDashboard(root);
+            HoloFrameLayout statusStrip = new HoloFrameLayout(this);
+            statusStrip.setPadding(dp(10), dp(11), dp(10), dp(11));
+            TextView strip = text("● ONLINE     " + hunterName + "     RANK " + rank() + "  /  LV." + level, 12, Color.WHITE);
+            strip.setGravity(Gravity.CENTER);
+            strip.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            statusStrip.addView(strip);
+            root.addView(statusStrip, new LinearLayout.LayoutParams(-1, dp(48)));
+            spaceOn(root, 12);
         } else {
             LinearLayout pageHeader = new LinearLayout(this);
             pageHeader.setGravity(Gravity.CENTER_VERTICAL);
+            pageHeader.setOrientation(LinearLayout.HORIZONTAL);
             Button back = holoButton("‹");
-            back.setTextSize(27);
-            pageHeader.addView(back, new LinearLayout.LayoutParams(dp(52), dp(44)));
-            back.setOnClickListener(v -> { currentMenu = "HOME"; buildUI(); });
-            TextView pageTitle = text(menuTitle(currentMenu), 17, Color.WHITE);
-            pageTitle.setGravity(Gravity.CENTER);
-            pageTitle.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-            pageHeader.addView(pageTitle, new LinearLayout.LayoutParams(0, dp(44), 1));
+            back.setTextSize(28);
+            pageHeader.addView(back, new LinearLayout.LayoutParams(dp(54), dp(48)));
+            back.setOnClickListener(v -> { currentMenu = "SYSTEM"; buildUI(); });
+            TextView title = text(menuTitle(currentMenu), 19, Color.WHITE);
+            title.setGravity(Gravity.CENTER);
+            title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            title.setShadowLayer(10, 0, 0, BLUE);
+            pageHeader.addView(title, new LinearLayout.LayoutParams(0, dp(48), 1));
             root.addView(pageHeader);
-            root.addView(page, new LinearLayout.LayoutParams(-1, -2));
+            spaceOn(root, 10);
+        }
+
+        if ("SYSTEM".equals(currentMenu)) addDashboardMenu(root);
+
+        page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(0, 0, 0, dp(8));
+        root.addView(page, new LinearLayout.LayoutParams(-1, -2));
+
+        if ("SYSTEM".equals(currentMenu)) {
+            showSystemMenu();
+        } else {
             showMenuContent();
         }
 
-        // Compact persistent navigation, matching the reference mockup.
-        HoloFrameLayout navFrame = new HoloFrameLayout(this);
-        navFrame.setPadding(dp(4), dp(5), dp(4), dp(5));
-        LinearLayout nav = new LinearLayout(this);
-        nav.setGravity(Gravity.CENTER);
-        String[] navLabels = {"⌂\nBeranda", "▤\nCatatan", "◷\nAlarm", "◴\nRiwayat", "⚙\nPengaturan"};
-        String[] navKeys = {"HOME", "QUEST", "SETTINGS", "ANALYTICS", "SETTINGS"};
-        for (int i = 0; i < navLabels.length; i++) {
-            final String key = navKeys[i];
-            Button item = holoButton(navLabels[i]);
-            item.setTextSize(9);
-            item.setPadding(0, dp(3), 0, dp(3));
-            nav.addView(item, new LinearLayout.LayoutParams(0, dp(52), 1));
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setOrientation(LinearLayout.HORIZONTAL);
+        bottom.setGravity(Gravity.CENTER);
+        bottom.setPadding(dp(4), dp(8), dp(4), dp(4));
+        bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.rgb(5, 24, 52), Color.rgb(2, 8, 22)}));
+        String[] bottomLabels = {"⌂\n" + tr("Beranda", "Home"), "▤\n" + tr("Misi", "Quest"),
+            "◷\n" + tr("Alarm", "Alarm"), "◴\n" + tr("Riwayat", "History"), "⚙\n" + tr("Setelan", "Settings")};
+        String[] bottomKeys = {"SYSTEM", "QUEST", "SETTINGS", "ANALYTICS", "SETTINGS"};
+        for (int i = 0; i < bottomKeys.length; i++) {
+            final String key = bottomKeys[i];
+            TextView item = text(bottomLabels[i], 10, key.equals(currentMenu) ? Color.WHITE : Color.rgb(105, 175, 220));
+            item.setGravity(Gravity.CENTER);
+            item.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            item.setPadding(dp(3), dp(5), dp(3), dp(5));
             item.setOnClickListener(v -> { currentMenu = key; buildUI(); });
+            bottom.addView(item, new LinearLayout.LayoutParams(0, dp(52), 1));
         }
-        navFrame.addView(nav);
-        LinearLayout.LayoutParams navLp = new LinearLayout.LayoutParams(-1, -2);
-        navLp.topMargin = dp(10);
-        root.addView(navFrame, navLp);
-
-        TextView footer = text("HUNTER SYSTEM  •  SHADOW BLUE  •  V8", 9, Color.rgb(55, 125, 175));
-        footer.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams footLp = new LinearLayout.LayoutParams(-1, -2);
-        footLp.topMargin = dp(10);
-        root.addView(footer, footLp);
+        root.addView(bottom);
 
         FrameLayout stage = new FrameLayout(this);
-        stage.setBackgroundColor(Color.rgb(1, 4, 13));
+        stage.setBackgroundColor(BG);
         stage.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
-        HologramTransitionView transition = new HologramTransitionView(this);
-        stage.addView(transition, new FrameLayout.LayoutParams(-1, -1));
         setContentView(stage);
         applySystemClickAnimations(scroll);
         scroll.setAlpha(0f);
-        scroll.setScaleX(0.985f);
-        scroll.setScaleY(0.985f);
-        scroll.setTranslationY(dp(10));
-        scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(motionDuration(320)).start();
-        transition.play();
+        scroll.setTranslationY(dp(8));
+        scroll.animate().alpha(1f).translationY(0f).setDuration(motionDuration(260)).start();
     }
 
-    private String menuTitle(String key) {
-        if ("STATUS".equals(key)) return tr("STATUS", "STATUS");
+    String menuTitle(String key) {
+        if ("STATUS".equals(key)) return tr("STATUS HUNTER", "HUNTER STATUS");
         if ("QUEST".equals(key)) return tr("MISI HARIAN", "DAILY QUESTS");
-        if ("TRAINING".equals(key)) return tr("LATIHAN (PPL)", "TRAINING (PPL)");
-        if ("INVENTORY".equals(key)) return tr("INVENTORI", "INVENTORY");
+        if ("TRAINING".equals(key)) return tr("LATIHAN PPL", "PPL TRAINING");
         if ("JOGGING".equals(key)) return "JOGGING";
-        if ("PRAYER".equals(key)) return "PRAYER QUEST";
         if ("ANALYTICS".equals(key)) return tr("STATISTIK", "ANALYTICS");
+        if ("INVENTORY".equals(key)) return "INVENTORY";
+        if ("SETTINGS".equals(key)) return tr("PENGATURAN", "SETTINGS");
+        if ("PRAYER".equals(key)) return "PRAYER QUEST";
         if ("ACHIEVEMENTS".equals(key)) return tr("PRESTASI", "ACHIEVEMENTS");
         if ("ABOUT".equals(key)) return tr("TENTANG", "ABOUT");
-        if ("SETTINGS".equals(key)) return tr("PENGATURAN", "SETTINGS");
         return "HUNTER SYSTEM";
     }
 
-    private void addDashboard(LinearLayout root) {
-        HoloFrameLayout welcome = new HoloFrameLayout(this);
-        welcome.setPadding(dp(14), dp(12), dp(14), dp(12));
-        TextView core = text("✦", 42, BLUE);
-        core.setGravity(Gravity.CENTER);
-        core.setShadowLayer(22, 0, 0, BLUE);
-        welcome.addView(core);
-        TextView message = text(tr("SISTEM HUNTER AKTIF", "HUNTER SYSTEM ONLINE"), 16, Color.WHITE);
-        message.setGravity(Gravity.CENTER);
-        message.setTypeface(null, Typeface.BOLD);
-        welcome.addView(message);
-        TextView sub = text(tr("Selesaikan misi. Bangun kekuatan. Lampaui batasmu.", "Complete quests. Build strength. Surpass your limits."), 11, Color.rgb(160, 215, 255));
-        sub.setGravity(Gravity.CENTER);
-        welcome.addView(sub);
-        root.addView(welcome, new LinearLayout.LayoutParams(-1, -2));
-        spaceOn(root, 10);
-
+    void addDashboardMenu(LinearLayout root) {
+        TextView label = text(tr("MENU HUNTER", "HUNTER MENU"), 13, BLUE);
+        label.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        label.setLetterSpacing(0.16f);
+        label.setPadding(dp(5), dp(4), 0, dp(7));
+        root.addView(label);
         String[] labels = {
-            "▥\\nSTATUS", "▤\\nMISI HARIAN",
-            "⚔\\nLATIHAN", "▣\\nINVENTORI",
-            "⌖\\nJOGGING", "▦\\nSTATISTIK",
-            "✦\\nPRAYER QUEST", "🏆\\nPRESTASI",
-            "⚙\\nPENGATURAN", "ⓘ\\nTENTANG"
+            "▥\n" + tr("STATUS", "STATUS"), "▤\n" + tr("MISI", "QUEST"),
+            "⚔\n" + tr("LATIHAN", "TRAINING"), "▣\nINVENTORY",
+            "⌖\nJOGGING", "▦\n" + tr("STATISTIK", "ANALYTICS"),
+            "✦\nPRAYER QUEST", "🏆\n" + tr("PRESTASI", "ACHIEVEMENTS"),
+            "⚙\n" + tr("PENGATURAN", "SETTINGS"), "◈\n" + tr("TENTANG", "ABOUT")
         };
         String[] keys = {"STATUS","QUEST","TRAINING","INVENTORY","JOGGING","ANALYTICS","PRAYER","ACHIEVEMENTS","SETTINGS","ABOUT"};
         for (int i = 0; i < keys.length; i += 2) {
@@ -849,35 +812,29 @@ public class MainActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             for (int j = i; j < Math.min(i + 2, keys.length); j++) {
                 final String key = keys[j];
-                Button tile = holoButton(labels[j]);
-                tile.setTextSize(14);
-                tile.setMinHeight(dp(66));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(70), 1);
-                lp.setMargins(dp(3), dp(3), dp(3), dp(3));
-                row.addView(tile, lp);
+                TextView tile = text(labels[j], 14, Color.WHITE);
+                tile.setGravity(Gravity.CENTER);
+                tile.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+                tile.setLineSpacing(dp(3), 1f);
+                tile.setBackground(makeDashboardTile());
+                tile.setElevation(dp(3));
                 tile.setOnClickListener(v -> { currentMenu = key; buildUI(); });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(76), 1);
+                lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                row.addView(tile, lp);
             }
             root.addView(row);
         }
-        spaceOn(root, 8);
-        HoloFrameLayout summary = panelDetached(tr("STATUS HUNTER", "HUNTER STATUS"));
-        addPanelText(summary, "RANK " + rank() + "     •     LEVEL " + level + "\\nTOTAL EXP : " + totalExp, 13, Color.WHITE);
-        root.addView(summary, new LinearLayout.LayoutParams(-1, -2));
-        root.addView(page, new LinearLayout.LayoutParams(-1, -2));
-        addProfileCard();
     }
 
-    private HoloFrameLayout panelDetached(String title) {
-        HoloFrameLayout frame = new HoloFrameLayout(this);
-        frame.setPadding(dp(12), dp(10), dp(12), dp(10));
-        if (title != null) {
-            TextView heading = text("✦  " + title, 14, BLUE);
-            heading.setGravity(Gravity.CENTER);
-            heading.setTypeface(null, Typeface.BOLD);
-            frame.addView(heading);
-        }
-        return frame;
+    GradientDrawable makeDashboardTile() {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.rgb(8, 38, 76), Color.rgb(2, 10, 28)});
+        d.setCornerRadius(dp(10));
+        d.setStroke(dp(1), Color.rgb(0, 174, 255));
+        return d;
     }
+
 
     void spaceOn(LinearLayout target, int height) {
         View spacer = new View(this);
@@ -891,11 +848,7 @@ public class MainActivity extends Activity {
         b.setTextSize(13);
         b.setAllCaps(false);
         b.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        b.setBackground(box(Color.rgb(3, 15, 34)));
-        if (android.os.Build.VERSION.SDK_INT >= 21) {
-            b.setBackgroundTintList(null);
-            b.setStateListAnimator(null);
-        }
+        b.setBackground(box(Color.rgb(4, 22, 48)));
         b.setPadding(4, 2, 4, 2);
         return b;
     }
@@ -937,7 +890,6 @@ public class MainActivity extends Activity {
             case "ACHIEVEMENTS": showAchievementsMenu(); break;
             case "ABOUT": showAboutMenu(); break;
             case "SETTINGS": showSettingsMenu(); break;
-            case "HOME": showSystemMenu(); break;
             default: showSystemMenu(); break;
         }
     }
@@ -1736,26 +1688,21 @@ public class MainActivity extends Activity {
         addPanelText(p, "NUTRITION TRACKER\nCatat asupan harian dan pantau target energi serta makro.", 13, Color.WHITE);
         addNutritionPanel();
     }
-
     void showSystemMenu() {
-        HoloFrameLayout p = panel(tr("NOTIFIKASI SISTEM", "SYSTEM NOTIFICATION"));
-        addPanelText(p, "WELCOME BACK, HUNTER.\nPlayer identification: Complete.\nYour potential is waiting to be developed.", 15, Color.WHITE);
-        Button quest = holoButton(tr("LIHAT MISI TERSEDIA  ›", "VIEW AVAILABLE QUESTS  ›"));
-        quest.setOnClickListener(v -> { currentMenu = "QUEST"; buildUI(); });
-        p.addView(quest);
+        addProfileCard();
 
-        HoloFrameLayout clock = panel(tr("JAM DUNIA / WAKTU NYATA", "WORLD CLOCK / REAL TIME"));
-        clockView = text(realTimeLabel(), 15, Color.WHITE);
+        HoloFrameLayout notice = panel(tr("SYSTEM MESSAGE", "SYSTEM MESSAGE"));
+        addPanelText(notice, tr("SELAMAT DATANG KEMBALI, HUNTER.\nIdentitas pemain terverifikasi.\nPotensimu menunggu untuk dikembangkan.", "WELCOME BACK, HUNTER.\nPlayer identification complete.\nYour potential is waiting to be developed."), 14, Color.WHITE);
+        Button quest = holoButton(tr("BUKA MISI HARIAN  ›", "OPEN DAILY QUESTS  ›"));
+        quest.setOnClickListener(v -> { currentMenu = "QUEST"; buildUI(); });
+        notice.addView(quest);
+
+        HoloFrameLayout clock = panel(tr("WAKTU DUNIA / WIT", "WORLD CLOCK / WIT"));
+        clockView = text(realTimeLabel(), 14, Color.WHITE);
         clockView.setGravity(Gravity.CENTER);
         clock.addView(clockView);
-
-        addProfileCard();
-        HoloFrameLayout history = panel(tr("CATATAN LATIHAN", "TRAINING RECORD"));
-        addPanelText(history, save.getString("history", tr("Belum ada riwayat latihan.", "No training history yet.")), 12, Color.WHITE);
-        Button resetInfo = holoButton("SYSTEM INFORMATION");
-        resetInfo.setOnClickListener(v -> showSystemPopup("SYSTEM INFORMATION", tr("Solo Leveling Real Life System\nData Hunter tersimpan secara lokal di perangkat ini.", "Solo Leveling Real Life System\nHunter data is stored locally on this device.")));
-        history.addView(resetInfo);
     }
+
 
     // Panel khusus dengan sudut geometris, garis neon, dan denyut cahaya.
     class HoloFrameLayout extends LinearLayout {
@@ -1965,11 +1912,7 @@ public class MainActivity extends Activity {
         panel.addView(glitch);
         TextView laugh = text("H A H A H A H !", 25, Color.rgb(255, 35, 65));
         laugh.setGravity(Gravity.CENTER);
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
-            laugh.setTypeface(Typeface.create("sans-serif-condensed", 900, false));
-        } else {
-            laugh.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        }
+        laugh.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
         panel.addView(laugh);
         TextView body = text(message, 15, Color.WHITE);
         body.setPadding(8, 12, 8, 8);
@@ -2087,11 +2030,9 @@ public class MainActivity extends Activity {
         card.addView(progress);
         page.addView(card);
     }
-
     void addProfileCard() {
         HoloFrameLayout card = new HoloFrameLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(14, 14, 14, 14);
+        card.setPadding(dp(12), dp(12), dp(12), dp(12));
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
@@ -2100,55 +2041,58 @@ public class MainActivity extends Activity {
         ImageView avatar = new ImageView(this);
         avatar.setImageBitmap(getHunterAvatar());
         avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(104, 104);
-        imageParams.setMargins(0, 0, 14, 0);
+        GradientDrawable avatarFrame = new GradientDrawable();
+        avatarFrame.setColor(Color.rgb(4, 23, 48));
+        avatarFrame.setCornerRadius(dp(8));
+        avatarFrame.setStroke(dp(2), BLUE);
+        avatar.setBackground(avatarFrame);
+        avatar.setPadding(dp(3), dp(3), dp(3), dp(3));
+        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(dp(76), dp(76));
+        imageParams.setMargins(0, 0, dp(12), 0);
         top.addView(avatar, imageParams);
 
         LinearLayout details = new LinearLayout(this);
         details.setOrientation(LinearLayout.VERTICAL);
-        details.addView(text(hunterName, 20, Color.WHITE));
-        details.addView(text("HUNTER ID : " + hunterId(), 12, BLUE));
-        TextView rankView = text("RANK " + rank() + "  •  LEVEL " + level, 14, rankAccentColor());
-        rankView.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        details.addView(rankView);
-        details.addView(createShadowAuraLabel());
-        String selectedTitle = save.getString("hunter_equipped_title", "ROOKIE HUNTER");
-        TextView titleView = text("✦  " + tr("GELAR : ", "TITLE: ") + selectedTitle + "  ✦", 13, BLUE);
-        titleView.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        titleView.setShadowLayer(8f, 0f, 0f, BLUE);
-        android.animation.ValueAnimator titlePulse = android.animation.ValueAnimator.ofFloat(0.65f, 1.0f);
-        titlePulse.setDuration(1050);
-        titlePulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-        titlePulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-        titlePulse.addUpdateListener(a -> titleView.setAlpha((Float) a.getAnimatedValue()));
-        titlePulse.start();
-        titleView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override public void onViewAttachedToWindow(View v) { if (!titlePulse.isStarted()) titlePulse.start(); }
-            @Override public void onViewDetachedFromWindow(View v) { titlePulse.cancel(); }
-        });
-        details.addView(titleView);
-        details.addView(text("TOTAL EXP : " + totalExp, 13, Color.LTGRAY));
-        Button titleButton = new Button(this);
-        titleButton.setText(tr("PILIH GELAR HUNTER", "SELECT HUNTER TITLE"));
-        titleButton.setOnClickListener(v -> showHunterTitlePicker());
-        details.addView(titleButton);
+        TextView name = text(hunterName, 20, Color.WHITE);
+        name.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        details.addView(name);
+        details.addView(text("LV. " + level + "   |   RANK " + rank(), 13, BLUE));
+        details.addView(text("EXP  " + exp + " / " + expRequiredForLevel(), 11, Color.LTGRAY));
+        ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(Math.max(1, expRequiredForLevel()));
+        progress.setProgress(Math.min(exp, expRequiredForLevel()));
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));
+        progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(25, 48, 76)));
+        LinearLayout.LayoutParams progressLp = new LinearLayout.LayoutParams(-1, dp(7));
+        progressLp.topMargin = dp(5);
+        details.addView(progress, progressLp);
+        TextView title = text(save.getString("hunter_equipped_title", "ROOKIE HUNTER"), 11, Color.rgb(100, 205, 255));
+        title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        title.setPadding(0, dp(5), 0, 0);
+        details.addView(title);
         top.addView(details, new LinearLayout.LayoutParams(0, -2, 1));
         card.addView(top);
 
-        LinearLayout buttons = new LinearLayout(this);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        Button edit = new Button(this);
-        edit.setText(tr("EDIT PROFIL / FOTO", "EDIT PROFILE / PHOTO"));
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        Button titleButton = holoButton(tr("GELAR HUNTER", "HUNTER TITLE"));
+        titleButton.setOnClickListener(v -> showHunterTitlePicker());
+        Button edit = holoButton(tr("EDIT PROFIL", "EDIT PROFILE"));
         edit.setOnClickListener(v -> showProfileOptions());
-        Button share = new Button(this);
-        share.setText(tr("BAGIKAN PROFIL", "SHARE PROFILE"));
+        Button share = holoButton(tr("BAGIKAN", "SHARE"));
         share.setOnClickListener(v -> shareHunterProfile());
-        buttons.addView(edit, new LinearLayout.LayoutParams(0, -2, 1));
-        buttons.addView(share, new LinearLayout.LayoutParams(0, -2, 1));
-        card.addView(buttons);
+        LinearLayout.LayoutParams actionLp = new LinearLayout.LayoutParams(0, dp(44), 1);
+        actionLp.setMargins(dp(3), dp(10), dp(3), 0);
+        actions.addView(titleButton, actionLp);
+        actions.addView(edit, actionLp);
+        actions.addView(share, actionLp);
+        card.addView(actions);
 
-        page.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
+        cardLp.setMargins(0, dp(5), 0, dp(10));
+        page.addView(card, cardLp);
     }
+
 
     int rankAccentColor() {
         String hunterRank = rank();
@@ -2389,5 +2333,59 @@ public class MainActivity extends Activity {
         calculate.setText("HITUNG TARGET HARIAN");
         calculate.setOnClickListener(v -> {
             try {
-                float w = Float.parseFloat(weight.getText().toString().
+                float w = Float.parseFloat(weight.getText().toString().trim());
+                float h = Float.parseFloat(height.getText().toString().trim());
+                int a = Integer.parseInt(age.getText().toString().trim());
+                String sex = gender.getText().toString().trim().toUpperCase(Locale.US);
+                if (w < 25 || w > 300 || h < 100 || h > 250 || a < 15 || a > 100 || !(sex.equals("M") || sex.equals("F"))) throw new Exception("Periksa berat, tinggi, usia, dan jenis kelamin.");
+                float bmr = 10f*w + 6.25f*h - 5f*a + (sex.equals("M") ? 5f : -161f);
+                float maintenance = bmr * 1.45f;
+                boolean bulk = goal.getCheckedRadioButtonId() == 2;
+                int target = Math.round(maintenance + (bulk ? 250 : -300));
+                save.edit().putString("nutritionGoal", bulk ? "BULKING" : "CUTTING")
+                    .putFloat("nutritionWeight", w).putFloat("nutritionHeight", h)
+                    .putInt("nutritionAge", a).putString("nutritionGender", sex)
+                    .putInt("nutritionTarget", target).apply();
+                buildUI();
+            } catch (Exception e) {
+                Toast.makeText(this, e.getMessage() == null ? "Data belum valid." : e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+        card.addView(calculate);
+
+        int target = save.getInt("nutritionTarget", 0);
+        int calories = save.getInt("mealCalories_" + todayKey(), 0);
+        int protein = save.getInt("mealProtein_" + todayKey(), 0);
+        int carbs = save.getInt("mealCarbs_" + todayKey(), 0);
+        int fat = save.getInt("mealFat_" + todayKey(), 0);
+        card.addView(text("MODE: " + save.getString("nutritionGoal", "BELUM DIATUR") +
+            "\nTARGET: " + (target == 0 ? "Belum dihitung" : target + " kkal/hari") +
+            "\nKONSUMSI HARI INI: " + calories + " kkal" +
+            "\nPROTEIN: " + protein + " g  |  KARBO: " + carbs + " g  |  LEMAK: " + fat + " g" +
+            (target > 0 ? "\nSISA: " + Math.max(0, target - calories) + " kkal" : "") +
+            (save.contains("nutritionWeight") ? "\nPanduan protein: " + Math.round(save.getFloat("nutritionWeight", 70f) * 2f) + " g/hari (perkiraan)" : ""), 14, Color.WHITE));
+
+        Button scan = new Button(this);
+        scan.setText("PILIH FOTO / PINDAI LABEL + CATAT NUTRISI");
+        scan.setOnClickListener(v -> {
+            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE); pick.setType("image/*");
+            startActivityForResult(pick, PICK_FOOD);
+        });
+        card.addView(scan);
+
+        Button manual = new Button(this);
+        manual.setText("TAMBAH ASUPAN MANUAL");
+        manual.setOnClickListener(v -> showMealEntry(""));
+        card.addView(manual);
+
+        String history = save.getString("mealHistory_" + todayKey(), "Belum ada makanan dicatat hari ini.");
+        TextView log = text("CATATAN MAKAN HARI INI\n" + history, 13, Color.LTGRAY);
+        log.setBackground(box(Color.rgb(8, 18, 38)));
+        card.addView(log);
+        page.addView(card);
+    }
+
+    EditText nutritionInput(String hint, String key, String fallback) {
+        EditText e = new EditText(this);
 Pratinjau terpotong untuk file besar
