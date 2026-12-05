@@ -167,8 +167,8 @@ public class MainActivity extends Activity {
     GradientDrawable box(int color) {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(color);
-        bg.setCornerRadius(18);
-        bg.setStroke(2, BLUE);
+        bg.setCornerRadius(7);
+        bg.setStroke(1, Color.rgb(0,190,255));
         return bg;
     }
 
@@ -213,16 +213,42 @@ public class MainActivity extends Activity {
         return e;
     }
 
+    // Kebutuhan EXP meningkat setiap level: 100, 200, 300, 400, ...
+    int expRequiredForLevel() {
+        return Math.max(100, level * 100);
+    }
+
     void addEXP(int amount) {
+        if (amount <= 0) return;
         exp += amount;
         totalExp += amount;
+        int oldLevel = level;
 
-        while (exp >= 100) {
-            exp -= 100;
+        while (exp >= expRequiredForLevel()) {
+            exp -= expRequiredForLevel();
             level++;
+            // Satu poin atribut tersedia setiap naik level.
+            save.edit().putInt("availablePoints",
+                save.getInt("availablePoints", 0) + 1).apply();
         }
 
         saveData();
+        if (level > oldLevel) showLevelUpDialog(oldLevel);
+    }
+
+    void showLevelUpDialog(int oldLevel) {
+        TextView message = text(
+            "LEVEL UP\n\nLEVEL " + oldLevel + "  →  LEVEL " + level +
+            "\n\nKamu memperoleh " + (level - oldLevel) +
+            " STATUS POINT.", 18, Color.WHITE);
+        message.setGravity(Gravity.CENTER);
+        message.setBackground(box(Color.rgb(5, 24, 48)));
+        new AlertDialog.Builder(this)
+            .setTitle("✦ SYSTEM NOTIFICATION ✦")
+            .setView(message)
+            .setPositiveButton("CONTINUE", (d, w) -> buildUI())
+            .setCancelable(false)
+            .show();
     }
 
     @Override protected void onDestroy() {
@@ -272,13 +298,15 @@ public class MainActivity extends Activity {
         page.addView(title);
 
         TextView sub = text(
-            "REAL LIFE TRAINING SYSTEM",
+            "REAL LIFE LEVELING SYSTEM  •  PLAYER INTERFACE",
             12, Color.LTGRAY
         );
 
         sub.setGravity(Gravity.CENTER);
         page.addView(sub);
 
+        space(12);
+        addSystemNotice();
         space(16);
 
         heading("▣ HUNTER PROFILE");
@@ -305,8 +333,9 @@ public class MainActivity extends Activity {
 
         page.addView(status);
 
+        final int requiredExp = expRequiredForLevel();
         TextView expText = text(
-            "PENGALAMAN : " + exp + " / 100",
+            "EXPERIENCE : " + exp + " / " + requiredExp,
             15, BLUE
         );
 
@@ -317,7 +346,7 @@ public class MainActivity extends Activity {
             android.R.attr.progressBarStyleHorizontal
         );
 
-        progress.setMax(100);
+        progress.setMax(requiredExp);
         progress.setProgress(exp);
 
         progress.setProgressTintList(
@@ -344,6 +373,9 @@ public class MainActivity extends Activity {
         ));
 
         page.addView(attributes);
+
+        space(20);
+        addLifeQuestPanel();
 
         space(20);
 
@@ -494,6 +526,87 @@ public class MainActivity extends Activity {
         page.addView(footer);
 
         setContentView(scroll);
+    }
+
+    void addSystemNotice() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(16, 14, 16, 14);
+        GradientDrawable panel = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.rgb(10, 42, 78), Color.rgb(3, 13, 31)});
+        panel.setCornerRadius(8);
+        panel.setStroke(2, Color.rgb(0, 190, 255));
+        card.setBackground(panel);
+
+        TextView label = text("▰  SYSTEM NOTIFICATION", 14, BLUE);
+        label.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        card.addView(label);
+        TextView body = text(
+            "PLAYER, YOUR SYSTEM IS ACTIVE.\nDaily missions are ready. Complete real-life quests to earn EXP and strengthen your status.",
+            14, Color.WHITE);
+        card.addView(body);
+        Button open = new Button(this);
+        open.setText("OPEN QUESTS  ›");
+        open.setOnClickListener(v -> {
+            ScrollView root = (ScrollView) page.getParent();
+            root.smoothScrollTo(0, Math.max(0, page.getHeight() / 2));
+            showSystemPopup("QUEST AVAILABLE", "Daily training and life missions are waiting. Complete each mission safely and record your progress.");
+        });
+        card.addView(open);
+        page.addView(card, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    void showSystemPopup(String title, String message) {
+        TextView content = text(message, 16, Color.WHITE);
+        content.setBackground(box(Color.rgb(5, 20, 42)));
+        new AlertDialog.Builder(this)
+            .setTitle("✦ SYSTEM  /  " + title + " ✦")
+            .setView(content)
+            .setPositiveButton("ACCEPT", null)
+            .setNegativeButton("CLOSE", null)
+            .show();
+    }
+
+    void addLifeQuestPanel() {
+        heading("✦ LIFE QUEST  /  DAILY OBJECTIVES");
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(12, 10, 12, 10);
+        card.setBackground(box(Color.rgb(5, 18, 38)));
+        String[][] quests = {
+            {"life_water", "Drink water regularly", "5 EXP"},
+            {"life_read", "Read or learn for 20 minutes", "10 EXP"},
+            {"life_tidy", "Tidy your personal space", "5 EXP"},
+            {"life_plan", "Plan tomorrow's priorities", "5 EXP"}
+        };
+        int completed = 0;
+        for (String[] quest : quests) {
+            String key = quest[0] + "_" + date();
+            CheckBox check = new CheckBox(this);
+            check.setText(quest[1] + "  •  " + quest[2]);
+            check.setTextColor(Color.WHITE);
+            check.setButtonTintList(android.content.res.ColorStateList.valueOf(BLUE));
+            boolean done = save.getBoolean(key, false);
+            check.setChecked(done);
+            if (done) completed++;
+            check.setOnCheckedChangeListener((button, checked) -> {
+                if (checked && !save.getBoolean(key, false)) {
+                    int reward = Integer.parseInt(quest[2].replace(" EXP", ""));
+                    save.edit().putBoolean(key, true).apply();
+                    addEXP(reward);
+                    Toast.makeText(this, "QUEST COMPLETE  +" + reward + " EXP", Toast.LENGTH_SHORT).show();
+                    buildUI();
+                } else if (!checked && save.getBoolean(key, false)) {
+                    button.setChecked(true); // quest yang sudah diklaim tidak dapat dibatalkan
+                }
+            });
+            card.addView(check);
+        }
+        TextView progress = text("COMPLETED: " + completed + " / " + quests.length,
+            13, BLUE);
+        card.addView(progress);
+        page.addView(card);
     }
 
     void addProfileCard() {
