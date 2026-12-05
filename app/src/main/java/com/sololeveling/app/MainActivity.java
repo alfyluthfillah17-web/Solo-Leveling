@@ -18,6 +18,7 @@ import android.content.Intent;
 import android.provider.MediaStore;
 import java.io.OutputStream;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.*;
 import java.util.*;
 import java.text.SimpleDateFormat;
@@ -124,8 +125,8 @@ public class MainActivity extends Activity {
         );
 
         loadData();
-        buildUI();
-        clockHandler.post(clockTick);
+        // Opening SYSTEM tampil terlebih dahulu; halaman STATUS baru dibuka setelah ACCEPT.
+        new Handler(Looper.getMainLooper()).postDelayed(this::showOpeningChallenge, 350);
     }
 
     void loadData() {
@@ -289,8 +290,8 @@ public class MainActivity extends Activity {
         scroll.addView(page);
 
         TextView title = text(
-            "S O L O   L E V E L I N G",
-            24, BLUE
+            "S Y S T E M",
+            25, Color.rgb(180, 225, 255)
         );
 
         title.setGravity(Gravity.CENTER);
@@ -298,7 +299,7 @@ public class MainActivity extends Activity {
         page.addView(title);
 
         TextView sub = text(
-            "REAL LIFE LEVELING SYSTEM  •  PLAYER INTERFACE",
+            "HUNTER MANAGEMENT INTERFACE  •  ONLINE",
             12, Color.LTGRAY
         );
 
@@ -318,20 +319,7 @@ public class MainActivity extends Activity {
         addClockCard();
 
         space(14);
-        heading("◈ STATUS PEMAIN");
-
-        TextView status = text(
-            "LEVEL : " + level +
-            "\nRANK : " + rank() +
-            "\nTOTAL EXP : " + totalExp,
-            17, Color.WHITE
-        );
-
-        status.setBackground(box(
-            Color.rgb(10,25,50)
-        ));
-
-        page.addView(status);
+        addHunterStatusPanel();
 
         final int requiredExp = expRequiredForLevel();
         TextView expText = text(
@@ -526,6 +514,185 @@ public class MainActivity extends Activity {
         page.addView(footer);
 
         setContentView(scroll);
+        applySystemClickAnimations(scroll);
+        scroll.setAlpha(0f);
+        scroll.setTranslationY(22f);
+        scroll.animate().alpha(1f).translationY(0f).setDuration(520).start();
+        clockHandler.removeCallbacks(clockTick);
+        clockHandler.post(clockTick);
+    }
+
+    void addHunterStatusPanel() {
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setPadding(12, 12, 12, 12);
+        GradientDrawable frame = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.rgb(5, 25, 67), Color.rgb(1, 7, 25)});
+        frame.setCornerRadius(3);
+        frame.setStroke(2, Color.rgb(74, 153, 255));
+        outer.setBackground(frame);
+
+        TextView title = text("STATUS", 25, Color.rgb(185, 226, 255));
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        GradientDrawable titleFrame = new GradientDrawable();
+        titleFrame.setColor(Color.rgb(4, 17, 45));
+        titleFrame.setStroke(1, Color.rgb(110, 174, 255));
+        titleFrame.setCornerRadius(2);
+        title.setBackground(titleFrame);
+        outer.addView(title, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView identity = text(
+            hunterName + "                         LEVEL: " + level +
+            "\nRANK: " + rank() + "                         TITLE: AWAKENED HUNTER",
+            14, Color.rgb(211, 236, 255));
+        identity.setGravity(Gravity.CENTER);
+        outer.addView(identity);
+
+        LinearLayout hpmp = new LinearLayout(this);
+        hpmp.setOrientation(LinearLayout.HORIZONTAL);
+        hpmp.setBackground(box(Color.rgb(3, 13, 37)));
+        TextView hp = text("✚  HP\n100 / 100", 16, Color.WHITE);
+        hp.setGravity(Gravity.CENTER);
+        TextView mp = text("✧  MP\n100 / 100", 16, Color.WHITE);
+        mp.setGravity(Gravity.CENTER);
+        hpmp.addView(hp, new LinearLayout.LayoutParams(0, -2, 1));
+        hpmp.addView(mp, new LinearLayout.LayoutParams(0, -2, 1));
+        outer.addView(hpmp);
+
+        LinearLayout stats = new LinearLayout(this);
+        stats.setOrientation(LinearLayout.HORIZONTAL);
+        stats.setPadding(8, 6, 8, 6);
+        stats.setBackground(box(Color.rgb(3, 13, 37)));
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        left.addView(text("⚒  STR :  " + str, 16, Color.rgb(220, 241, 255)));
+        left.addView(text("➤  AGI :  " + agi, 16, Color.rgb(220, 241, 255)));
+        left.addView(text("◉  PER :  " + intel, 16, Color.rgb(220, 241, 255)));
+        right.addView(text("♥  VIT :  " + vit, 16, Color.rgb(220, 241, 255)));
+        right.addView(text("✥  INT :  " + intel, 16, Color.rgb(220, 241, 255)));
+        right.addView(text("◇  AP  :  " + save.getInt("availablePoints", 0), 16, Color.rgb(220, 241, 255)));
+        stats.addView(left, new LinearLayout.LayoutParams(0, -2, 1));
+        stats.addView(right, new LinearLayout.LayoutParams(0, -2, 1));
+        outer.addView(stats);
+        page.addView(outer, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    // Animasi tekan bergaya panel hologram: mengecil, meredup, lalu kembali.
+    void applySystemClickAnimations(android.view.View view) {
+        if (view.isClickable() || view instanceof Button || view instanceof CheckBox || view instanceof RadioButton) {
+            view.setSoundEffectsEnabled(true);
+            view.setOnTouchListener((v, event) -> {
+                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    v.animate().scaleX(0.965f).scaleY(0.965f).alpha(0.78f)
+                        .setDuration(85).start();
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                } else if (event.getAction() == android.view.MotionEvent.ACTION_UP ||
+                           event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                    v.animate().scaleX(1f).scaleY(1f).alpha(1f)
+                        .setDuration(150).start();
+                }
+                return false; // jangan menghalangi listener klik/checkbox
+            });
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applySystemClickAnimations(group.getChildAt(i));
+            }
+        }
+    }
+
+    void showOpeningChallenge() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(22, 24, 22, 22);
+        GradientDrawable frame = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.rgb(13, 66, 133), Color.rgb(3, 17, 55), Color.rgb(1, 7, 27)});
+        frame.setCornerRadius(4);
+        frame.setStroke(2, Color.rgb(92, 174, 255));
+        panel.setBackground(frame);
+
+        TextView alarm = text("ⓘ  SYSTEM ALARM", 18, Color.rgb(218, 239, 255));
+        alarm.setGravity(Gravity.CENTER);
+        alarm.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        panel.addView(alarm);
+        View divider = new View(this);
+        divider.setBackgroundColor(Color.rgb(90, 173, 255));
+        LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(-1, 1);
+        dividerParams.setMargins(8, 10, 8, 12);
+        panel.addView(divider, dividerParams);
+
+        TextView welcome = text("WELCOME, HUNTER", 27, Color.WHITE);
+        welcome.setGravity(Gravity.CENTER);
+        welcome.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        panel.addView(welcome);
+
+        TextView message = text(
+            "[ THE SYSTEM HAS SELECTED YOU. ]\n\n" +
+            hunterName + ", your awakening begins now.\n" +
+            "Accept the challenge and start building your strength in the real world.\n\n" +
+            "[ DAILY QUESTS ARE WAITING. ]",
+            15, Color.rgb(225, 240, 255));
+        message.setGravity(Gravity.CENTER);
+        panel.addView(message);
+
+        TextView warning = text("A NEW CHALLENGE HAS ARRIVED.", 13, Color.rgb(130, 205, 255));
+        warning.setGravity(Gravity.CENTER);
+        warning.setTypeface(null, Typeface.BOLD);
+        panel.addView(warning);
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        Button accept = new Button(this);
+        accept.setText("ACCEPT");
+        accept.setTextColor(Color.WHITE);
+        accept.setTypeface(null, Typeface.BOLD);
+        accept.setBackground(box(Color.rgb(5, 83, 153)));
+        Button decline = new Button(this);
+        decline.setText("DECLINE");
+        decline.setTextColor(Color.rgb(190, 220, 255));
+        decline.setBackground(box(Color.rgb(15, 28, 57)));
+        LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(0, -2, 1);
+        actionParams.setMargins(5, 14, 5, 0);
+        actions.addView(accept, actionParams);
+        actions.addView(decline, actionParams);
+        panel.addView(actions);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setView(panel)
+            .setCancelable(false)
+            .create();
+        accept.setOnClickListener(v -> {
+            accept.animate().scaleX(0.94f).scaleY(0.94f).alpha(0.65f)
+                .setDuration(90).withEndAction(() -> {
+                    dialog.dismiss();
+                    Toast.makeText(this, "CHALLENGE ACCEPTED. AWAKENING...", Toast.LENGTH_SHORT).show();
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        buildUI();
+                        showSystemPopup("AWAKENING COMPLETE", "CHALLENGE ACCEPTED.\nWELCOME TO THE SYSTEM, HUNTER.");
+                    }, 500);
+                }).start();
+        });
+        decline.setOnClickListener(v -> {
+            decline.animate().alpha(0.5f).setDuration(100).withEndAction(() -> {
+                dialog.dismiss();
+                finish();
+            }).start();
+        });
+        dialog.setOnShowListener(d -> {
+            panel.setAlpha(0f);
+            panel.setScaleX(0.90f);
+            panel.setScaleY(0.90f);
+            panel.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(520).start();
+        });
+        dialog.show();
     }
 
     void addSystemNotice() {
