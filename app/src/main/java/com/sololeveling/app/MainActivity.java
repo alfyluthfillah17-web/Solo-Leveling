@@ -806,6 +806,25 @@ public class MainActivity extends Activity {
         target.addView(t);
     }
 
+    // Panel pengaturan statis: menghindari beberapa HoloFrameLayout animasi
+    // bersamaan pada satu layar agar rendering Settings lebih ringan.
+    private LinearLayout settingsSection(String title) {
+        LinearLayout section = new LinearLayout(this);
+        section.setOrientation(LinearLayout.VERTICAL);
+        section.setPadding(12, 10, 12, 10);
+        section.setBackground(box(Color.rgb(4, 18, 40)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(0, 6, 0, 8);
+        section.setLayoutParams(lp);
+        if (title != null && !title.isEmpty()) {
+            TextView heading = text("◈  " + title.toUpperCase(Locale.ROOT), 14, BLUE);
+            heading.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            heading.setGravity(Gravity.CENTER);
+            section.addView(heading);
+        }
+        return section;
+    }
+
     void showMenuContent() {
         switch (currentMenu) {
             case "STATUS": showStatusMenu(); break;
@@ -840,9 +859,39 @@ public class MainActivity extends Activity {
     }
 
     void showSettingsMenu() {
+        try {
+            showSettingsMenuContent();
+        } catch (RuntimeException error) {
+            // Satu kesalahan pada komponen Settings tidak boleh menutup seluruh aplikasi.
+            android.util.Log.e("HunterSettings", "Gagal membangun halaman Settings", error);
+            try {
+                save.edit().putString("settings_last_error",
+                    error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage())).apply();
+            } catch (Exception ignored) { }
+            if (page != null) {
+                page.removeAllViews();
+                TextView title = text("SETTINGS TEMPORARILY UNAVAILABLE", 16, Color.WHITE);
+                title.setGravity(Gravity.CENTER);
+                page.addView(title);
+                TextView detail = text(tr(
+                    "Terjadi kesalahan saat memuat pengaturan. Aplikasi tetap berjalan. Tekan Coba Lagi.",
+                    "Settings could not be loaded. The app is still running. Tap Try Again."), 13, Color.LTGRAY);
+                detail.setGravity(Gravity.CENTER);
+                page.addView(detail);
+                Button retry = holoButton(tr("COBA LAGI", "TRY AGAIN"));
+                retry.setOnClickListener(v -> {
+                    page.removeAllViews();
+                    showSettingsMenu();
+                });
+                page.addView(retry);
+            }
+        }
+    }
+
+    private void showSettingsMenuContent() {
         HoloFrameLayout p = panel(tr("PENGATURAN SISTEM", "SYSTEM SETTINGS"));
         addPanelText(p, tr("Pilih satu bahasa untuk seluruh antarmuka. Pilihan akan disimpan.", "Choose one language for the entire interface. Your choice will be saved."), 14, Color.WHITE);
-        HoloFrameLayout feedbackPanel = panel(tr("EFEK SISTEM", "SYSTEM FEEDBACK"), false);
+        LinearLayout feedbackPanel = settingsSection(tr("EFEK SISTEM", "SYSTEM FEEDBACK"));
         addPanelText(feedbackPanel, tr("Atur suara dan getaran tanpa memengaruhi alarm quest.", "Control sound and vibration independently from quest alarms."), 12, Color.WHITE);
         CheckBox soundToggle = new CheckBox(this);
         soundToggle.setText(tr("Suara efek sistem", "System sound effects"));
@@ -866,7 +915,7 @@ public class MainActivity extends Activity {
         feedbackPanel.addView(hapticToggle);
         p.addView(feedbackPanel);
 
-        HoloFrameLayout performancePanel = panel(tr("PERFORMA & ANIMASI", "PERFORMANCE & ANIMATION"), false);
+        LinearLayout performancePanel = settingsSection(tr("PERFORMA & ANIMASI", "PERFORMANCE & ANIMATION"));
         addPanelText(performancePanel, tr("Kurangi gerakan visual dan efek berulang untuk kenyamanan serta menghemat baterai. Battery Saver Android juga otomatis mengurangi sebagian animasi.", "Reduce visual motion and repeated effects for comfort and battery savings. Android Battery Saver also automatically reduces some animations."), 12, Color.WHITE);
         CheckBox motionToggle = new CheckBox(this);
         motionToggle.setText(tr("Kurangi animasi / Reduce Motion", "Reduce motion / simpler transitions"));
@@ -891,7 +940,7 @@ public class MainActivity extends Activity {
         addPanelText(performancePanel, tr("Catatan: mode ini mengurangi durasi transisi dan umpan balik visual; tidak mematikan GPS saat Jogging Quest aktif.", "Note: this mode shortens transitions and visual feedback; it does not disable GPS during an active Jogging Quest."), 11, Color.LTGRAY);
         p.addView(performancePanel);
 
-        HoloFrameLayout tonePanel = panel(tr("NADA ALARM & NOTIFIKASI", "ALARM & NOTIFICATION TONE"), false);
+        LinearLayout tonePanel = settingsSection(tr("NADA ALARM & NOTIFIKASI", "ALARM & NOTIFICATION TONE"));
         addPanelText(tonePanel,
             tr("Pilih nada untuk pengingat quest, salat, dan peringatan sistem. Perubahan berlaku untuk notifikasi berikutnya.", "Choose the tone for quest, prayer, and system alerts. Changes apply to future notifications."),
             12, Color.WHITE);
@@ -911,8 +960,13 @@ public class MainActivity extends Activity {
             boolean first = true;
             @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long itemId) {
                 if (first) { first = false; return; }
+                if (position < 0 || position >= toneValues.length) return;
                 save.edit().putString("notification_tone", toneValues[position]).apply();
-                ReminderScheduler.createChannels(MainActivity.this);
+                try {
+                    ReminderScheduler.createChannels(MainActivity.this);
+                } catch (RuntimeException error) {
+                    android.util.Log.e("HunterSettings", "Gagal memperbarui kanal nada", error);
+                }
                 Toast.makeText(MainActivity.this,
                     tr("Nada notifikasi diperbarui. Android dapat menyimpan pengaturan kanal sebelumnya; pilih kanal baru jika diminta.", "Notification tone updated. Android may retain previous channel settings; use the new channel if prompted."),
                     Toast.LENGTH_LONG).show();
@@ -922,7 +976,9 @@ public class MainActivity extends Activity {
         tonePanel.addView(toneSpinner);
         Button testTone = holoButton(tr("▶  UJI NADA", "▶  TEST TONE"));
         testTone.setOnClickListener(v -> {
-            String choice = toneValues[toneSpinner.getSelectedItemPosition()];
+            int selected = toneSpinner.getSelectedItemPosition();
+            if (selected < 0 || selected >= toneValues.length) selected = 0;
+            String choice = toneValues[selected];
             if ("silent".equals(choice)) {
                 Toast.makeText(this, tr("Mode senyap aktif.", "Silent mode is selected."), Toast.LENGTH_SHORT).show();
             } else {
@@ -949,7 +1005,7 @@ public class MainActivity extends Activity {
         p.addView(id); p.addView(en);
         addPanelText(p, tr("Bahasa aktif: ", "Active language: ") + (language.equals("id") ? "Bahasa Indonesia" : "English"), 13, BLUE);
 
-        HoloFrameLayout reminders = panel(tr("PENGINGAT QUEST DI LUAR APLIKASI", "OFF-APP QUEST REMINDERS"), false);
+        LinearLayout reminders = settingsSection(tr("PENGINGAT QUEST DI LUAR APLIKASI", "OFF-APP QUEST REMINDERS"));
         addPanelText(reminders, tr("Notifikasi tetap dapat muncul saat aplikasi ditutup. Jika latihan belum lengkap hingga 23.55 atau tantangan salat belum ditandai 45 menit setelah jadwal, sistem mengirim peringatan kegagalan NPC. Tidak ada pengurangan EXP.", "Notifications can appear while the app is closed. If training is incomplete by 23:55 or a prayer challenge is not checked within 45 minutes after its scheduled time, the NPC failure alert is sent. No EXP is deducted."), 12, Color.WHITE);
         CheckBox prayerToggle = new CheckBox(this);
         prayerToggle.setText(tr("Alarm 5 waktu salat", "Five daily prayer reminders"));
