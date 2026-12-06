@@ -1,0 +1,9 @@
+Solo Leveling - Settings update
+
+- Language selection: Bahasa Indonesia / English remains available in System Settings and is saved in HunterData preferences.
+- Added notification tone selector: default alarm, default notification, default ringtone, or silent.
+- Added a test-tone button.
+- Quest, prayer, and failure notification channels use sound-specific channel IDs so Android can apply a newly selected tone. Android may retain user overrides for existing notification channels; the app creates a fresh channel for each tone choice.
+- Existing reminder schedules and language behavior are preserved.
+
+Build with: gradle assembleDebug
