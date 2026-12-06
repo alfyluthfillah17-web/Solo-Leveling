@@ -882,6 +882,53 @@ public class MainActivity extends Activity {
         performancePanel.addView(saverToggle);
         addPanelText(performancePanel, tr("Catatan: mode ini mengurangi durasi transisi dan umpan balik visual; tidak mematikan GPS saat Jogging Quest aktif.", "Note: this mode shortens transitions and visual feedback; it does not disable GPS during an active Jogging Quest."), 11, Color.LTGRAY);
         p.addView(performancePanel);
+
+        HoloFrameLayout tonePanel = panel(tr("NADA ALARM & NOTIFIKASI", "ALARM & NOTIFICATION TONE"));
+        addPanelText(tonePanel,
+            tr("Pilih nada untuk pengingat quest, salat, dan peringatan sistem. Perubahan berlaku untuk notifikasi berikutnya.", "Choose the tone for quest, prayer, and system alerts. Changes apply to future notifications."),
+            12, Color.WHITE);
+        String[] toneLabels = language.equals("id")
+            ? new String[]{"Alarm bawaan", "Notifikasi bawaan", "Nada dering bawaan", "Senyap"}
+            : new String[]{"Default alarm", "Default notification", "Default ringtone", "Silent"};
+        String[] toneValues = {"alarm", "notification", "ringtone", "silent"};
+        Spinner toneSpinner = new Spinner(this);
+        ArrayAdapter<String> toneAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, toneLabels);
+        toneAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        toneSpinner.setAdapter(toneAdapter);
+        String savedTone = save.getString("notification_tone", "alarm");
+        int selectedTone = 0;
+        for (int i = 0; i < toneValues.length; i++) if (toneValues[i].equals(savedTone)) selectedTone = i;
+        toneSpinner.setSelection(selectedTone);
+        toneSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            boolean first = true;
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long itemId) {
+                if (first) { first = false; return; }
+                save.edit().putString("notification_tone", toneValues[position]).apply();
+                ReminderScheduler.createChannels(MainActivity.this);
+                Toast.makeText(MainActivity.this,
+                    tr("Nada notifikasi diperbarui. Android dapat menyimpan pengaturan kanal sebelumnya; pilih kanal baru jika diminta.", "Notification tone updated. Android may retain previous channel settings; use the new channel if prompted."),
+                    Toast.LENGTH_LONG).show();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) { }
+        });
+        tonePanel.addView(toneSpinner);
+        Button testTone = holoButton(tr("▶  UJI NADA", "▶  TEST TONE"));
+        testTone.setOnClickListener(v -> {
+            String choice = toneValues[toneSpinner.getSelectedItemPosition()];
+            if ("silent".equals(choice)) {
+                Toast.makeText(this, tr("Mode senyap aktif.", "Silent mode is selected."), Toast.LENGTH_SHORT).show();
+            } else {
+                int type = "ringtone".equals(choice) ? android.media.RingtoneManager.TYPE_RINGTONE
+                    : ("notification".equals(choice) ? android.media.RingtoneManager.TYPE_NOTIFICATION : android.media.RingtoneManager.TYPE_ALARM);
+                Uri soundUri = android.media.RingtoneManager.getDefaultUri(type);
+                if (soundUri == null) soundUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+                android.media.Ringtone ringtone = android.media.RingtoneManager.getRingtone(this, soundUri);
+                if (ringtone != null) ringtone.play();
+            }
+        });
+        tonePanel.addView(testTone);
+        p.addView(tonePanel);
+
         Button id = holoButton("🇮🇩  BAHASA INDONESIA");
         Button en = holoButton("🇬🇧  ENGLISH");
         id.setOnClickListener(v -> setLanguage("id"));
