@@ -735,7 +735,8 @@ public class MainActivity extends Activity {
         titleStrip.setGravity(Gravity.CENTER_VERTICAL);
         titleStrip.setPadding(dp(12), dp(10), dp(12), dp(10));
         titleStrip.setBackground(box(Color.rgb(5, 25, 47)));
-        TextView pageMark = text("// " + currentMenu, 12, BLUE);
+        String visiblePage = currentMenu.equals("SYSTEM") ? tr("SISTEM", "SYSTEM") : currentMenu.equals("TRAINING") ? tr("LATIHAN", "TRAINING") : currentMenu.equals("JOGGING") ? "JOGGING" : currentMenu.equals("ANALYTICS") ? tr("STATISTIK", "ANALYTICS") : currentMenu;
+        TextView pageMark = text("// " + visiblePage, 12, BLUE);
         pageMark.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         pageMark.setLetterSpacing(0.14f);
         titleStrip.addView(pageMark, new LinearLayout.LayoutParams(0, -2, 1));
@@ -797,8 +798,20 @@ public class MainActivity extends Activity {
         stats.addView(divider, new LinearLayout.LayoutParams(dp(1), dp(32)));
         stats.addView(statTile("HUNTER RANK", rank()), new LinearLayout.LayoutParams(0, -2, 1));
         hero.addView(stats);
-        root.addView(hero, new LinearLayout.LayoutParams(-1, -2));
-        spaceOn(root, 18);
+        // The full Hunter identity card belongs to the home dashboard. Feature
+        // pages use their own focused panels, matching the supplied screen designs.
+        if ("SYSTEM".equals(currentMenu)) {
+            root.addView(hero, new LinearLayout.LayoutParams(-1, -2));
+            spaceOn(root, 16);
+            addHomeMenuGrid(root);
+            spaceOn(root, 16);
+        } else {
+            TextView pageIdentity = text("HUNTER SYSTEM  /  " + currentMenu, 10, muted);
+            pageIdentity.setLetterSpacing(0.16f);
+            pageIdentity.setGravity(Gravity.CENTER_VERTICAL);
+            pageIdentity.setPadding(dp(5), dp(5), dp(5), dp(10));
+            root.addView(pageIdentity);
+        }
 
         // Mission briefing header
         LinearLayout section = new LinearLayout(this);
@@ -875,6 +888,45 @@ public class MainActivity extends Activity {
         scroll.animate().alpha(1f).translationY(0f).setDuration(motionDuration(300)).start();
     }
 
+    // Home launcher grid inspired by the supplied multi-screen Hunter System reference.
+    void addHomeMenuGrid(LinearLayout root) {
+        String[] labels = {
+            "▥\nSTATUS", "▤\nMISI / QUEST", "⚔\nLATIHAN", "▣\nINVENTORY",
+            "⌖\nJOGGING", "◷\nSTATISTIK", "✦\nPRAYER QUEST", "🏆\nPRESTASI",
+            "ⓘ\nTENTANG", "⚙\nPENGATURAN"
+        };
+        String[] keys = {"STATUS", "QUEST", "TRAINING", "INVENTORY", "JOGGING", "ANALYTICS", "PRAYER", "ACHIEVEMENTS", "ABOUT", "SETTINGS"};
+        for (int i = 0; i < keys.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int j = i; j < Math.min(i + 2, keys.length); j++) {
+                final String key = keys[j];
+                HoloFrameLayout tile = new HoloFrameLayout(this);
+                tile.setGravity(Gravity.CENTER);
+                tile.setPadding(dp(8), dp(13), dp(8), dp(13));
+                TextView title = text(labels[j], 13, Color.WHITE);
+                title.setGravity(Gravity.CENTER);
+                title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+                title.setLineSpacing(dp(4), 1f);
+                title.setShadowLayer(9, 0, 0, BLUE);
+                tile.addView(title, new LinearLayout.LayoutParams(-1, -2));
+                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, dp(76), 1f);
+                tp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                row.addView(tile, tp);
+                tile.setOnClickListener(v -> { currentMenu = key; buildUI(); });
+                tile.setOnTouchListener((v, event) -> {
+                    if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                        v.animate().scaleX(.96f).scaleY(.96f).setDuration(75).start();
+                    } else if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(110).start();
+                    }
+                    return false;
+                });
+            }
+            root.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        }
+    }
+
     View statTile(String label, String value) {
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.VERTICAL);
@@ -916,6 +968,7 @@ public class MainActivity extends Activity {
         b.setText(label);
         b.setTextColor(Color.WHITE);
         b.setTextSize(13);
+        b.setMinHeight(dp(46));
         b.setAllCaps(false);
         b.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         b.setBackground(box(Color.rgb(4, 22, 48)));
@@ -925,7 +978,7 @@ public class MainActivity extends Activity {
 
     HoloFrameLayout panel(String title) {
         HoloFrameLayout frame = new HoloFrameLayout(this);
-        frame.setPadding(14, 14, 14, 14);
+        frame.setPadding(dp(14), dp(14), dp(14), dp(14));
         if (title != null && !title.isEmpty()) {
             TextView heading = text("◈  " + title.toUpperCase(Locale.ROOT), 17, BLUE);
             heading.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
