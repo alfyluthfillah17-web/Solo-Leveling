@@ -1,0 +1,14 @@
+SOLO LEVELING V6 - PROGRESS 42
+
+Progression consistency and overflow hardening.
+
+- Unified reward-claim progression arithmetic around long intermediate values.
+- Prevented int overflow when adding reward EXP or lifetime total EXP.
+- Capped Hunter level at 999 consistently in both reward claims and the legacy addEXP path.
+- Kept excess EXP at level cap within the supported SharedPreferences integer range.
+- Committed claim marker, level, current EXP, total EXP, earned status points and relevant history together.
+- Bounded available status points to the supported integer range.
+- Kept the existing quest claim keys and reward amounts unchanged.
+
+Validation performed: ZIP integrity, XML parsing, Java delimiter balance, and targeted source checks.
+Not performed: Android Gradle build, emulator run, or physical-device testing. This ZIP is source code, not an installable APK.

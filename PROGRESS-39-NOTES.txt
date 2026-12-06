@@ -1,0 +1,12 @@
+Solo Leveling V6 - Progress 39
+
+Lifecycle and background rendering optimization:
+- Pause the on-screen clock updates while the Activity is not resumed; restart them on resume.
+- Pause and resume the Jogging WebView with the Activity lifecycle to reduce background rendering.
+- Stop scheduling ShadowParticleView redraws while the Activity is paused or the view is not visible.
+- Resume visible shadow particle rendering when the Activity returns.
+
+Important:
+- These changes optimize UI rendering only. They do not stop the JoggingLocationService, which is responsible for background GPS tracking.
+- Android background execution, GPS continuity, and battery behavior still require real-device testing.
+- APK compilation has not been run in this environment.

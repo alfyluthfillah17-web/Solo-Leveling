@@ -1,0 +1,12 @@
+Solo Leveling V6 - Progress 40
+
+Integration audit and consistency fixes:
+- Prayer schedule API date is now formatted in Asia/Jayapura (WIT), matching the Hunter daily-cycle date key.
+- Jogging history timestamps are now formatted in WIT and explicitly labeled WIT, instead of inheriting the phone's default timezone.
+- Removed a pointless null Runnable removal from ShadowParticleView detachment; the view already stops scheduling redraws when detached.
+
+Audit observations / limitations:
+- Jogging GPS recording is owned by JoggingLocationService; the Activity receives updates through its package-scoped broadcast receiver.
+- GPS/background continuity, alarm delivery, notification permission behavior, and UI animations require testing on a real Android device.
+- No Android SDK or Gradle executable is available in this build environment, so APK compilation was not run.
+- This is a source-project ZIP, not an installable APK.

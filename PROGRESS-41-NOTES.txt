@@ -1,0 +1,11 @@
+Solo Leveling V6 - Progress 41
+
+Audit hardening: EXP and level cap
+- Aligned addEXP() with the level-999 cap already used by the one-time quest reward path.
+- Used long intermediate arithmetic when adding EXP to avoid integer overflow from large reward values.
+- Aggregated status-point rewards for all levels gained in one EXP addition, then persisted them synchronously.
+- Preserved the existing level-up dialog behavior and existing Hunter save format.
+
+Validation performed:
+- ZIP integrity, XML parsing, Java brace balance, and targeted source checks.
+- Android Gradle compilation and on-device tests were NOT run in this environment.
