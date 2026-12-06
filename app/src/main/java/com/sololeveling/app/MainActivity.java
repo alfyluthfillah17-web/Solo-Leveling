@@ -1837,7 +1837,7 @@ public class MainActivity extends Activity {
         panel.addView(glitch);
         TextView laugh = text("H A H A H A H !", 25, Color.rgb(255, 35, 65));
         laugh.setGravity(Gravity.CENTER);
-        laugh.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BLACK));
+        laugh.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         panel.addView(laugh);
         TextView body = text(message, 15, Color.WHITE);
         body.setPadding(8, 12, 8, 8);
