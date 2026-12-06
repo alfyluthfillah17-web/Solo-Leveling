@@ -16,8 +16,25 @@ import java.util.Calendar;
 /** Schedules user-visible reminders that can fire while MainActivity is closed. */
 public final class ReminderScheduler {
     static final String ACTION_REMINDER = "com.sololeveling.app.ACTION_HUNTER_REMINDER";
-    static final String QUEST_CHANNEL_ID = "hunter_quest_alerts_v2";
-    static final String PRAYER_CHANNEL_ID = "hunter_prayer_alerts_v2";
+    static String questChannelId(Context context) { return "hunter_quest_" + soundKey(context); }
+    static String prayerChannelId(Context context) { return "hunter_prayer_" + soundKey(context); }
+    static String failureChannelId(Context context) { return "hunter_failure_" + soundKey(context); }
+
+    private static String soundKey(Context context) {
+        String choice = prefs(context).getString("notification_tone", "alarm");
+        if (!"notification".equals(choice) && !"ringtone".equals(choice) && !"silent".equals(choice)) choice = "alarm";
+        return choice;
+    }
+
+    private static android.net.Uri selectedSound(Context context) {
+        String choice = soundKey(context);
+        if ("silent".equals(choice)) return null;
+        int type = "ringtone".equals(choice) ? RingtoneManager.TYPE_RINGTONE
+            : ("notification".equals(choice) ? RingtoneManager.TYPE_NOTIFICATION : RingtoneManager.TYPE_ALARM);
+        android.net.Uri uri = RingtoneManager.getDefaultUri(type);
+        if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        return uri;
+    }
     static final int QUEST_REQUEST = 9001;
     private static final String[] KEYS = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
     private static final java.util.TimeZone HUNTER_TIME_ZONE = java.util.TimeZone.getTimeZone("Asia/Jayapura");
@@ -33,20 +50,22 @@ public final class ReminderScheduler {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager == null) return;
-            android.net.Uri alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (alarmSound == null) alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            android.net.Uri alarmSound = selectedSound(context);
             AudioAttributes audio = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build();
             boolean id = "id".equals(prefs(context).getString("language", "id"));
-            NotificationChannel quest = new NotificationChannel(QUEST_CHANNEL_ID,
+            String questId = questChannelId(context);
+            String prayerId = prayerChannelId(context);
+            String failureId = failureChannelId(context);
+            NotificationChannel quest = new NotificationChannel(questId,
                 id ? "Peringatan Quest Hunter" : "Hunter Quest Alerts", NotificationManager.IMPORTANCE_HIGH);
             quest.setDescription(id ? "Pengingat Main Quest dan Daily Side Quest." : "Main Quest and Daily Side Quest reminders.");
             quest.enableVibration(true);
             quest.setVibrationPattern(new long[]{0, 350, 180, 350});
             quest.setSound(alarmSound, audio);
-            NotificationChannel prayer = new NotificationChannel(PRAYER_CHANNEL_ID,
+            NotificationChannel prayer = new NotificationChannel(prayerId,
                 id ? "Pengingat Salat Hunter" : "Hunter Prayer Alerts", NotificationManager.IMPORTANCE_HIGH);
             prayer.setDescription(id ? "Pengingat lima waktu salat." : "Five daily prayer reminders.");
             prayer.enableVibration(true);
@@ -54,7 +73,7 @@ public final class ReminderScheduler {
             prayer.setSound(alarmSound, audio);
             manager.createNotificationChannel(quest);
             manager.createNotificationChannel(prayer);
-            NotificationChannel failure = new NotificationChannel(FAILURE_CHANNEL_ID,
+            NotificationChannel failure = new NotificationChannel(failureId,
                 id ? "Peringatan Quest Gagal" : "Quest Failure Alerts", NotificationManager.IMPORTANCE_HIGH);
             failure.setDescription(id ? "Peringatan saat batas waktu quest terlewati." : "Alerts when a quest deadline is missed.");
             failure.enableVibration(true);
