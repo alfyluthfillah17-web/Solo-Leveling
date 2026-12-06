@@ -1,17 +1,15 @@
-# Solo Leveling Android App — V8 Interface Rebuild
+# Solo Leveling Android App — V9 Hunter Interface Rebuild
 
-## UI changes in this build
+## Interface update
 
-- Rebuilt the main screen shell with a persistent bottom command dock.
-- Replaced the previous horizontal menu rail with five primary destinations: System, Quest, Training, Jogging, and More.
-- Moved secondary destinations (Hunter Status, Inventory, Prayer, Analytics, Achievements, About, Settings) into the More menu.
-- Redesigned the player status panel with Hunter ID, rank badge, level progress, and EXP summary.
-- Added a compact WIT clock strip and consistent System panel hierarchy.
-- Kept the existing feature-page methods and underlying quest, training, jogging, profile, reminder, and settings logic intact.
+- Added a neon-blue Hunter launcher grid on the System dashboard for Status, Quest, Training, Inventory, Jogging, Analytics, Prayer Quest, Achievements, About, and Settings.
+- Kept the full Hunter identity / rank / level / EXP hero card on the home dashboard; feature pages now open with a compact page identity and their own focused content panels.
+- Retained the animated holographic angular panel renderer and persistent bottom command dock.
+- Preserved the existing feature logic and data layer, including EXP, levels, rank, quests, PPL training, GPS jogging, analytics, inventory/nutrition, prayer, reminders, language preference, and local save data.
 
 ## Build APK with GitHub Actions
 
-1. Push the project to the `main` branch (or open Actions and run **Build Android APK** manually).
+1. Push the project to the `main` branch (or run **Build Android APK** manually from Actions).
 2. Open the repository's **Actions** tab.
 3. Select the latest successful **Build Android APK** run.
 4. Download the `Solo-Leveling-APK` artifact.
