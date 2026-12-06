@@ -1,33 +1,29 @@
-# Solo Leveling Android App — V9 Hunter Interface Rebuild
+# Solo Leveling — Shadow Blue UI Rebuild
 
-## Interface update
+## UI / performance
+- Unified blue-black Shadow Blue palette with cyan highlights.
+- Switched text views to Android's built-in `sans-serif-condensed` font family to keep the APK light (no external font assets).
+- Removed the constantly redrawn software-rendered hologram frame; panels are now transparent / borderless with restrained dark gradients.
+- Kept the existing Hunter pages and game logic: profile, status, daily quests, PPL training, GPS jogging, analytics, inventory, prayer quests, achievements, reminders, and local progression.
 
-- Added a neon-blue Hunter launcher grid on the System dashboard for Status, Quest, Training, Inventory, Jogging, Analytics, Prayer Quest, Achievements, About, and Settings.
-- Kept the full Hunter identity / rank / level / EXP hero card on the home dashboard; feature pages now open with a compact page identity and their own focused content panels.
-- Retained the animated holographic angular panel renderer and persistent bottom command dock.
-- Preserved the existing feature logic and data layer, including EXP, levels, rank, quests, PPL training, GPS jogging, analytics, inventory/nutrition, prayer, reminders, language preference, and local save data.
+## Language
+- Indonesian and English remain selectable in Settings.
+- The selected language is persisted in SharedPreferences and restored when the app opens.
+
+## Data backup using a personal Gmail / Google Drive account
+- Settings > Hunter Data Management > Back Up Data opens Android's document picker.
+- Choose Google Drive and the user's personal Gmail account to save `SoloLeveling-Hunter-Backup.json`.
+- After reinstalling the app, use Restore Data and select that backup file from Drive.
+- This is a manual export/import flow, not automatic background sync. Automatic Drive sync requires a configured Google OAuth client and Drive API project.
+
+## Back navigation
+- The in-app back arrow and Android device Back button return to the previous visited page.
+- If there is no previous page in the navigation stack, Back returns to Home.
 
 ## Build APK with GitHub Actions
-
-1. Push the project to the `main` branch (or run **Build Android APK** manually from Actions).
+1. Push the project to the `main` branch or run **Build Android APK** manually.
 2. Open the repository's **Actions** tab.
-3. Select the latest successful **Build Android APK** run.
-4. Download the `Solo-Leveling-APK` artifact.
+3. Download the `Solo-Leveling-APK` artifact from the successful run.
 
-## Local build
-
-Requirements: JDK 17, Android SDK Platform 35, and Gradle 8.9.
-
-```bash
-gradle --no-daemon clean assembleDebug
-```
-
+The workflow uses JDK 17 and builds with `gradle assembleDebug`.
 APK output: `app/build/outputs/apk/debug/app-debug.apk`.
-
-The active Android source set is `app/src/main/java`.
-
-## UI V2 – Full Page Visual Rebuild
-- Unified neon-blue holographic hero panels across Home, Status, Daily Quest, PPL Training, Jogging, Analytics, Inventory/Nutrition, Prayer Quest, Achievements, About, and Settings.
-- Refined shared panel headings, gradients, borders, and action buttons.
-- Preserved existing page logic, local persistence, GPS tracking, reminders, language selection, and quest progression.
-- V2 is a visual layer update; build and test on Android before release.
