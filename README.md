@@ -25,3 +25,9 @@ gradle --no-daemon clean assembleDebug
 APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 
 The active Android source set is `app/src/main/java`.
+
+## UI V2 – Full Page Visual Rebuild
+- Unified neon-blue holographic hero panels across Home, Status, Daily Quest, PPL Training, Jogging, Analytics, Inventory/Nutrition, Prayer Quest, Achievements, About, and Settings.
+- Refined shared panel headings, gradients, borders, and action buttons.
+- Preserved existing page logic, local persistence, GPS tracking, reminders, language selection, and quest progression.
+- V2 is a visual layer update; build and test on Android before release.
