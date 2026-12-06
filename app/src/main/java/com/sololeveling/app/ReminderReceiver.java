@@ -124,7 +124,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (android.os.Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent content = PendingIntent.getActivity(context, id, open, flags);
         Notification.Builder builder = android.os.Build.VERSION.SDK_INT >= 26
-            ? new Notification.Builder(context, ReminderScheduler.FAILURE_CHANNEL_ID)
+            ? new Notification.Builder(context, ReminderScheduler.failureChannelId(context))
             : new Notification.Builder(context);
         if (android.os.Build.VERSION.SDK_INT < 26) {
             android.net.Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
@@ -151,7 +151,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent content = PendingIntent.getActivity(context, id, open, flags);
-        String channel = prayer ? ReminderScheduler.PRAYER_CHANNEL_ID : ReminderScheduler.QUEST_CHANNEL_ID;
+        String channel = prayer ? ReminderScheduler.prayerChannelId(context) : ReminderScheduler.questChannelId(context);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(context, channel)
             : new Notification.Builder(context);
