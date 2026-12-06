@@ -774,6 +774,12 @@ public class MainActivity extends Activity {
     }
 
     HoloFrameLayout panel(String title) {
+        return panel(title, true);
+    }
+
+    // Membuat panel yang dapat ditempatkan di dalam panel lain tanpa
+    // otomatis menambahkannya ke halaman utama.
+    HoloFrameLayout panel(String title, boolean attachToPage) {
         HoloFrameLayout frame = new HoloFrameLayout(this);
         frame.setPadding(14, 14, 14, 14);
         if (title != null && !title.isEmpty()) {
@@ -787,9 +793,11 @@ public class MainActivity extends Activity {
             lp.setMargins(4, 3, 4, 8);
             frame.addView(line, lp);
         }
-        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2);
-        fp.setMargins(0, 5, 0, 10);
-        page.addView(frame, fp);
+        if (attachToPage) {
+            LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2);
+            fp.setMargins(0, 5, 0, 10);
+            page.addView(frame, fp);
+        }
         return frame;
     }
 
@@ -834,7 +842,7 @@ public class MainActivity extends Activity {
     void showSettingsMenu() {
         HoloFrameLayout p = panel(tr("PENGATURAN SISTEM", "SYSTEM SETTINGS"));
         addPanelText(p, tr("Pilih satu bahasa untuk seluruh antarmuka. Pilihan akan disimpan.", "Choose one language for the entire interface. Your choice will be saved."), 14, Color.WHITE);
-        HoloFrameLayout feedbackPanel = panel(tr("EFEK SISTEM", "SYSTEM FEEDBACK"));
+        HoloFrameLayout feedbackPanel = panel(tr("EFEK SISTEM", "SYSTEM FEEDBACK"), false);
         addPanelText(feedbackPanel, tr("Atur suara dan getaran tanpa memengaruhi alarm quest.", "Control sound and vibration independently from quest alarms."), 12, Color.WHITE);
         CheckBox soundToggle = new CheckBox(this);
         soundToggle.setText(tr("Suara efek sistem", "System sound effects"));
@@ -858,7 +866,7 @@ public class MainActivity extends Activity {
         feedbackPanel.addView(hapticToggle);
         p.addView(feedbackPanel);
 
-        HoloFrameLayout performancePanel = panel(tr("PERFORMA & ANIMASI", "PERFORMANCE & ANIMATION"));
+        HoloFrameLayout performancePanel = panel(tr("PERFORMA & ANIMASI", "PERFORMANCE & ANIMATION"), false);
         addPanelText(performancePanel, tr("Kurangi gerakan visual dan efek berulang untuk kenyamanan serta menghemat baterai. Battery Saver Android juga otomatis mengurangi sebagian animasi.", "Reduce visual motion and repeated effects for comfort and battery savings. Android Battery Saver also automatically reduces some animations."), 12, Color.WHITE);
         CheckBox motionToggle = new CheckBox(this);
         motionToggle.setText(tr("Kurangi animasi / Reduce Motion", "Reduce motion / simpler transitions"));
@@ -883,7 +891,7 @@ public class MainActivity extends Activity {
         addPanelText(performancePanel, tr("Catatan: mode ini mengurangi durasi transisi dan umpan balik visual; tidak mematikan GPS saat Jogging Quest aktif.", "Note: this mode shortens transitions and visual feedback; it does not disable GPS during an active Jogging Quest."), 11, Color.LTGRAY);
         p.addView(performancePanel);
 
-        HoloFrameLayout tonePanel = panel(tr("NADA ALARM & NOTIFIKASI", "ALARM & NOTIFICATION TONE"));
+        HoloFrameLayout tonePanel = panel(tr("NADA ALARM & NOTIFIKASI", "ALARM & NOTIFICATION TONE"), false);
         addPanelText(tonePanel,
             tr("Pilih nada untuk pengingat quest, salat, dan peringatan sistem. Perubahan berlaku untuk notifikasi berikutnya.", "Choose the tone for quest, prayer, and system alerts. Changes apply to future notifications."),
             12, Color.WHITE);
@@ -936,7 +944,7 @@ public class MainActivity extends Activity {
         p.addView(id); p.addView(en);
         addPanelText(p, tr("Bahasa aktif: ", "Active language: ") + (language.equals("id") ? "Bahasa Indonesia" : "English"), 13, BLUE);
 
-        HoloFrameLayout reminders = panel(tr("PENGINGAT QUEST DI LUAR APLIKASI", "OFF-APP QUEST REMINDERS"));
+        HoloFrameLayout reminders = panel(tr("PENGINGAT QUEST DI LUAR APLIKASI", "OFF-APP QUEST REMINDERS"), false);
         addPanelText(reminders, tr("Notifikasi tetap dapat muncul saat aplikasi ditutup. Jika latihan belum lengkap hingga 23.55 atau tantangan salat belum ditandai 45 menit setelah jadwal, sistem mengirim peringatan kegagalan NPC. Tidak ada pengurangan EXP.", "Notifications can appear while the app is closed. If training is incomplete by 23:55 or a prayer challenge is not checked within 45 minutes after its scheduled time, the NPC failure alert is sent. No EXP is deducted."), 12, Color.WHITE);
         CheckBox prayerToggle = new CheckBox(this);
         prayerToggle.setText(tr("Alarm 5 waktu salat", "Five daily prayer reminders"));
