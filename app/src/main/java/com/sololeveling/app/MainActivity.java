@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
         }
     };
     TextToSpeech npcVoice;
+    private android.media.MediaPlayer npcMockeryPlayer;
     private ToneGenerator systemTone;
     private android.media.Ringtone previewRingtone;
 
@@ -716,6 +717,7 @@ public class MainActivity extends Activity {
         if (joggingPoints.size() > 0) saveJoggingDraft();
         clockHandler.removeCallbacks(clockTick);
         try { unregisterReceiver(jogReceiver); } catch (IllegalArgumentException ignored) { }
+        stopNpcMockeryAudio();
         if (npcVoice != null) npcVoice.shutdown();
         if (joggingMap != null) joggingMap.destroy();
         super.onDestroy();
@@ -2106,11 +2108,37 @@ public class MainActivity extends Activity {
     }
 
     void playNpcMockery() {
+        stopNpcMockeryAudio();
+        // Putar tawa NPC dari aset lokal, lalu lanjutkan dengan ejekan Text-to-Speech.
+        try {
+            npcMockeryPlayer = android.media.MediaPlayer.create(this, R.raw.npc_laugh_audio);
+            if (npcMockeryPlayer != null) {
+                npcMockeryPlayer.setVolume(0.82f, 0.82f);
+                npcMockeryPlayer.setOnCompletionListener(mp -> {
+                    try { mp.release(); } catch (Exception ignored) { }
+                    if (npcMockeryPlayer == mp) npcMockeryPlayer = null;
+                });
+                npcMockeryPlayer.start();
+            }
+        } catch (Exception ignored) { stopNpcMockeryAudio(); }
+
         if (npcVoice != null && npcVoiceReady) {
             npcVoice.setLanguage(language.equals("id") ? new Locale("id", "ID") : Locale.US);
-            String laugh = language.equals("id") ? "Hahaha... Hunter gagal..." : "Hahaha... You have failed, Hunter...";
-            if (android.os.Build.VERSION.SDK_INT >= 21) npcVoice.speak(laugh, TextToSpeech.QUEUE_FLUSH, null, "npc_mockery");
-            else npcVoice.speak(laugh, TextToSpeech.QUEUE_FLUSH, null);
+            String line = language.equals("id") ? "Hunter... kegagalanmu... sangat menghibur." : "Hunter... your failure... is amusing.";
+            clockHandler.postDelayed(() -> {
+                if (!isFinishing() && npcVoice != null && npcVoiceReady) {
+                    if (android.os.Build.VERSION.SDK_INT >= 21) npcVoice.speak(line, TextToSpeech.QUEUE_FLUSH, null, "npc_mockery_line");
+                    else npcVoice.speak(line, TextToSpeech.QUEUE_FLUSH, null);
+                }
+            }, 1900);
+        }
+    }
+
+    private void stopNpcMockeryAudio() {
+        if (npcMockeryPlayer != null) {
+            try { if (npcMockeryPlayer.isPlaying()) npcMockeryPlayer.stop(); } catch (Exception ignored) { }
+            try { npcMockeryPlayer.release(); } catch (Exception ignored) { }
+            npcMockeryPlayer = null;
         }
     }
 
@@ -2144,7 +2172,7 @@ public class MainActivity extends Activity {
 
         NpcEncounterView face = new NpcEncounterView(this);
         panel.addView(face, new LinearLayout.LayoutParams(-1, dp(188)));
-        TextView glitch = text("// " + tr("ENTITAS TERDETEKSI", "ENTITY DETECTED") + " //", 13, Color.rgb(255, 55, 75));
+        TextView glitch = text("// " + tr("ENTITAS DETEKSI", "ENTITY DETECTED") + " //", 13, Color.rgb(255, 55, 75));
         glitch.setGravity(Gravity.CENTER);
         glitch.setTypeface(hunterTypeface(true));
         panel.addView(glitch);
@@ -2152,16 +2180,43 @@ public class MainActivity extends Activity {
         laugh.setGravity(Gravity.CENTER);
         laugh.setTypeface(hunterTypeface(true));
         panel.addView(laugh);
+        // Kedipan merah dan getaran singkat memberi kesan ancaman tanpa membebani UI.
+        android.animation.ValueAnimator pulse = android.animation.ValueAnimator.ofFloat(0.72f, 1f);
+        pulse.setDuration(430);
+        pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        pulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        pulse.addUpdateListener(a -> {
+            float v = (Float) a.getAnimatedValue();
+            glitch.setAlpha(v);
+            laugh.setAlpha(v);
+            face.setAlpha(0.88f + (v * 0.12f));
+        });
+        pulse.start();
+        panel.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        panel.post(() -> {
+            android.view.animation.TranslateAnimation shake = new android.view.animation.TranslateAnimation(-dp(5), dp(5), 0, 0);
+            shake.setDuration(55);
+            shake.setRepeatMode(android.view.animation.Animation.REVERSE);
+            shake.setRepeatCount(7);
+            panel.startAnimation(shake);
+        });
         TextView body = text(message, 15, Color.WHITE);
         body.setPadding(8, 12, 8, 8);
         panel.addView(body);
 
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
             .setTitle("☠ HUNTER SYSTEM  //  " + title)
             .setView(panel)
             .setPositiveButton(tr("AKU MENGERTI", "I UNDERSTAND"), null)
             .setCancelable(true)
-            .show();
+            .create();
+        dialog.setOnDismissListener(d -> {
+            pulse.cancel();
+            panel.clearAnimation();
+            stopNpcMockeryAudio();
+            if (npcVoice != null) npcVoice.stop();
+        });
+        dialog.show();
     }
 
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
