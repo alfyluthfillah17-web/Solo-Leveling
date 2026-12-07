@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
 
 
     SharedPreferences save;
+    private Typeface hunterFontRegular, hunterFontBold;
 
     int level, exp, totalExp;
     int str, agi, vit, intel;
@@ -197,6 +198,13 @@ public class MainActivity extends Activity {
         save = getSharedPreferences(
             "HunterData", MODE_PRIVATE
         );
+        try {
+            hunterFontRegular = Typeface.createFromAsset(getAssets(), "fonts/ClearSans-Regular.ttf");
+            hunterFontBold = Typeface.createFromAsset(getAssets(), "fonts/ClearSans-Bold.ttf");
+        } catch (Exception fontError) {
+            hunterFontRegular = Typeface.create("sans-serif", Typeface.NORMAL);
+            hunterFontBold = Typeface.create("sans-serif", Typeface.BOLD);
+        }
 
         loadData();
         applyNotificationDestination(getIntent());
@@ -237,7 +245,7 @@ public class MainActivity extends Activity {
         panel.addView(emblem, new LinearLayout.LayoutParams(-1, 76));
         TextView title = text("SYSTEM INITIALIZATION", 22, Color.WHITE);
         title.setGravity(Gravity.CENTER);
-        title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        title.setTypeface(hunterTypeface(true));
         panel.addView(title);
         TextView subtitle = text("HUNTER INTERFACE  //  " + hunterName, 11, BLUE);
         subtitle.setGravity(Gravity.CENTER);
@@ -425,8 +433,14 @@ public class MainActivity extends Activity {
         return bg;
     }
 
+    private Typeface hunterTypeface(boolean bold) {
+        Typeface selected = bold ? hunterFontBold : hunterFontRegular;
+        return selected != null ? selected : Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL);
+    }
+
     TextView text(String value, int size, int color) {
         TextView t = new TextView(this);
+        t.setTypeface(hunterTypeface(false));
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
@@ -732,6 +746,19 @@ public class MainActivity extends Activity {
     }
 
     // ===== SOLO LEVELING V5 : HOLOGRAPHIC INTERFACE =====
+    private void applyHunterFont(View view) {
+        if (view instanceof TextView) {
+            TextView label = (TextView) view;
+            Typeface old = label.getTypeface();
+            boolean bold = old != null && (old.getStyle() & Typeface.BOLD) != 0;
+            label.setTypeface(hunterTypeface(bold));
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) applyHunterFont(group.getChildAt(i));
+        }
+    }
+
     void buildUI() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -745,7 +772,7 @@ public class MainActivity extends Activity {
 
         TextView brand = text("S O L O   L E V E L I N G", 23, Color.WHITE);
         brand.setGravity(Gravity.CENTER);
-        brand.setTypeface(Typeface.create("serif", Typeface.BOLD));
+        brand.setTypeface(hunterTypeface(true));
         brand.setShadowLayer(14, 0, 0, BLUE);
         root.addView(brand);
         TextView sub = text("REAL LIFE SYSTEM  //  HUNTER INTERFACE", 10, BLUE);
@@ -783,6 +810,7 @@ public class MainActivity extends Activity {
         page.setPadding(2, 2, 2, 2);
         root.addView(page, new LinearLayout.LayoutParams(-1, -2));
         showMenuContent();
+        applyHunterFont(root);
 
         TextView footer = text("HUNTER SYSTEM  •  BUILD V5  •  STAY CONSISTENT", 10, Color.rgb(90, 160, 205));
         footer.setGravity(Gravity.CENTER);
@@ -814,7 +842,7 @@ public class MainActivity extends Activity {
         b.setTextColor(Color.WHITE);
         b.setTextSize(13);
         b.setAllCaps(false);
-        b.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        b.setTypeface(hunterTypeface(true));
         b.setBackground(box(Color.rgb(4, 22, 48)));
         b.setPadding(4, 2, 4, 2);
         return b;
@@ -831,7 +859,7 @@ public class MainActivity extends Activity {
         frame.setPadding(14, 14, 14, 14);
         if (title != null && !title.isEmpty()) {
             TextView heading = text("◈  " + title.toUpperCase(Locale.ROOT), 17, BLUE);
-            heading.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            heading.setTypeface(hunterTypeface(true));
             heading.setGravity(Gravity.CENTER);
             frame.addView(heading);
             View line = new View(this);
@@ -865,7 +893,7 @@ public class MainActivity extends Activity {
         section.setLayoutParams(lp);
         if (title != null && !title.isEmpty()) {
             TextView heading = text("◈  " + title.toUpperCase(Locale.ROOT), 14, BLUE);
-            heading.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            heading.setTypeface(hunterTypeface(true));
             heading.setGravity(Gravity.CENTER);
             section.addView(heading);
         }
@@ -920,7 +948,7 @@ public class MainActivity extends Activity {
         try {
             TextView title = text("◈  " + tr("PENGATURAN SISTEM", "SYSTEM SETTINGS"), 19, BLUE);
             title.setGravity(Gravity.CENTER);
-            title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            title.setTypeface(hunterTypeface(true));
             page.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
             addPanelText(page,
@@ -1758,7 +1786,7 @@ public class MainActivity extends Activity {
     TextView createShadowAuraLabel() {
         TextView aura = text(tr("✦ AURA BAYANGAN AKTIF ✦", "✦ SHADOW AURA ACTIVE ✦"), 13, Color.rgb(105, 205, 255));
         aura.setGravity(Gravity.CENTER);
-        aura.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        aura.setTypeface(hunterTypeface(true));
         aura.setLetterSpacing(0.12f);
         aura.setShadowLayer(dp(12), 0f, 0f, Color.rgb(25, 125, 255));
         android.animation.ValueAnimator pulse = android.animation.ValueAnimator.ofFloat(0.48f, 1.0f);
@@ -1963,10 +1991,10 @@ public class MainActivity extends Activity {
 
         TextView system = text("✦  SYSTEM MESSAGE  ✦", 15, BLUE);
         system.setGravity(Gravity.CENTER);
-        system.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        system.setTypeface(hunterTypeface(true));
         TextView welcome = text("WELCOME, HUNTER", 25, Color.WHITE);
         welcome.setGravity(Gravity.CENTER);
-        welcome.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        welcome.setTypeface(hunterTypeface(true));
         TextView detail = text(
             "Player authentication complete.\n\n" +
             hunterName + ", your journey begins now.\n" +
@@ -2020,7 +2048,7 @@ public class MainActivity extends Activity {
         card.setBackground(panel);
 
         TextView label = text("▰  SYSTEM NOTIFICATION", 14, BLUE);
-        label.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        label.setTypeface(hunterTypeface(true));
         card.addView(label);
         TextView body = text(
             "PLAYER, YOUR SYSTEM IS ACTIVE.\nDaily missions are ready. Complete real-life quests to earn EXP and strengthen your status.",
@@ -2078,11 +2106,11 @@ public class MainActivity extends Activity {
         panel.addView(face, new LinearLayout.LayoutParams(-1, dp(188)));
         TextView glitch = text("// " + tr("ENTITAS TERDETEKSI", "ENTITY DETECTED") + " //", 13, Color.rgb(255, 55, 75));
         glitch.setGravity(Gravity.CENTER);
-        glitch.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        glitch.setTypeface(hunterTypeface(true));
         panel.addView(glitch);
         TextView laugh = text("H A H A H A H !", 25, Color.rgb(255, 35, 65));
         laugh.setGravity(Gravity.CENTER);
-        laugh.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        laugh.setTypeface(hunterTypeface(true));
         panel.addView(laugh);
         TextView body = text(message, 15, Color.WHITE);
         body.setPadding(8, 12, 8, 8);
@@ -2204,63 +2232,102 @@ public class MainActivity extends Activity {
     void addProfileCard() {
         HoloFrameLayout card = new HoloFrameLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(14, 14, 14, 14);
+        card.setPadding(dp(14), dp(16), dp(14), dp(16));
+
+        TextView sectionTitle = text("◈  " + tr("PROFIL HUNTER", "HUNTER PROFILE") + "  ◈", 18, BLUE);
+        sectionTitle.setTypeface(hunterTypeface(true));
+        sectionTitle.setGravity(Gravity.CENTER);
+        card.addView(sectionTitle);
+
+        View divider = new View(this);
+        divider.setBackgroundColor(Color.rgb(0, 125, 205));
+        LinearLayout.LayoutParams dividerLp = new LinearLayout.LayoutParams(-1, dp(1));
+        dividerLp.setMargins(dp(8), dp(7), dp(8), dp(14));
+        card.addView(divider, dividerLp);
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
-        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setGravity(Gravity.TOP);
+
+        FrameLayout portraitFrame = new FrameLayout(this);
+        GradientDrawable portraitBorder = new GradientDrawable();
+        portraitBorder.setColor(Color.rgb(3, 15, 38));
+        portraitBorder.setCornerRadius(dp(13));
+        portraitBorder.setStroke(dp(2), Color.rgb(35, 190, 255));
+        portraitFrame.setBackground(portraitBorder);
+        portraitFrame.setClipToOutline(true);
+        portraitFrame.setElevation(dp(5));
 
         ImageView avatar = new ImageView(this);
         avatar.setImageBitmap(getHunterAvatar());
         avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(104, 104);
-        imageParams.setMargins(0, 0, 14, 0);
-        top.addView(avatar, imageParams);
+        avatar.setContentDescription(tr("Foto profil Hunter rasio 3 banding 4", "Hunter profile portrait, 3 by 4 ratio"));
+        FrameLayout.LayoutParams avatarInner = new FrameLayout.LayoutParams(-1, -1);
+        avatarInner.setMargins(dp(3), dp(3), dp(3), dp(3));
+        portraitFrame.addView(avatar, avatarInner);
+
+        LinearLayout.LayoutParams portraitParams = new LinearLayout.LayoutParams(dp(102), dp(136));
+        portraitParams.setMargins(0, 0, dp(14), 0);
+        top.addView(portraitFrame, portraitParams);
 
         LinearLayout details = new LinearLayout(this);
         details.setOrientation(LinearLayout.VERTICAL);
-        details.addView(text(hunterName, 20, Color.WHITE));
-        details.addView(text("HUNTER ID : " + hunterId(), 12, BLUE));
-        TextView rankView = text("RANK " + rank() + "  •  LEVEL " + level, 14, rankAccentColor());
-        rankView.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        TextView name = text(hunterName, 20, Color.WHITE);
+        name.setTypeface(hunterTypeface(true));
+        name.setPadding(0, 0, 0, dp(3));
+        details.addView(name);
+
+        TextView id = text("▣  " + tr("HUNTER ID : ", "HUNTER ID: ") + hunterId(), 12, BLUE);
+        id.setPadding(0, dp(2), 0, dp(5));
+        details.addView(id);
+
+        TextView rankView = text("RANK " + rank() + "   •   LEVEL " + level, 14, rankAccentColor());
+        rankView.setTypeface(hunterTypeface(true));
+        rankView.setPadding(0, dp(3), 0, dp(4));
         details.addView(rankView);
-        details.addView(createShadowAuraLabel());
+
+        TextView aura = createShadowAuraLabel();
+        aura.setGravity(Gravity.LEFT);
+        aura.setTextSize(11);
+        details.addView(aura);
+
         String selectedTitle = save.getString("hunter_equipped_title", "ROOKIE HUNTER");
-        TextView titleView = text("✦  " + tr("GELAR : ", "TITLE: ") + selectedTitle + "  ✦", 13, BLUE);
-        titleView.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        titleView.setShadowLayer(8f, 0f, 0f, BLUE);
-        android.animation.ValueAnimator titlePulse = android.animation.ValueAnimator.ofFloat(0.65f, 1.0f);
-        titlePulse.setDuration(1050);
-        titlePulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-        titlePulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-        titlePulse.addUpdateListener(a -> titleView.setAlpha((Float) a.getAnimatedValue()));
-        titlePulse.start();
-        titleView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override public void onViewAttachedToWindow(View v) { if (!titlePulse.isStarted()) titlePulse.start(); }
-            @Override public void onViewDetachedFromWindow(View v) { titlePulse.cancel(); }
-        });
+        TextView titleView = text("✦  " + tr("GELAR : ", "TITLE: ") + selectedTitle, 12, BLUE);
+        titleView.setTypeface(hunterTypeface(true));
+        titleView.setPadding(0, dp(3), 0, dp(2));
         details.addView(titleView);
-        details.addView(text("TOTAL EXP : " + totalExp, 13, Color.LTGRAY));
-        Button titleButton = new Button(this);
-        titleButton.setText(tr("PILIH GELAR HUNTER", "SELECT HUNTER TITLE"));
-        titleButton.setOnClickListener(v -> showHunterTitlePicker());
-        details.addView(titleButton);
-        top.addView(details, new LinearLayout.LayoutParams(0, -2, 1));
+
+        TextView total = text("TOTAL EXP : " + totalExp, 12, Color.LTGRAY);
+        total.setPadding(0, dp(2), 0, dp(5));
+        details.addView(total);
+        top.addView(details, new LinearLayout.LayoutParams(0, -2, 1f));
         card.addView(top);
+
+        Button titleButton = holoButton("♛  " + tr("PILIH GELAR HUNTER", "SELECT HUNTER TITLE") + "  ›");
+        titleButton.setOnClickListener(v -> showHunterTitlePicker());
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(-1, dp(48));
+        titleLp.setMargins(0, dp(14), 0, dp(10));
+        card.addView(titleButton, titleLp);
 
         LinearLayout buttons = new LinearLayout(this);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
-        Button edit = new Button(this);
-        edit.setText(tr("EDIT PROFIL / FOTO", "EDIT PROFILE / PHOTO"));
+        Button edit = holoButton(tr("EDIT PROFIL / FOTO", "EDIT PROFILE / PHOTO"));
+        edit.setTextSize(12);
         edit.setOnClickListener(v -> showProfileOptions());
-        Button share = new Button(this);
-        share.setText(tr("BAGIKAN PROFIL", "SHARE PROFILE"));
+        Button share = holoButton(tr("BAGIKAN PROFIL", "SHARE PROFILE"));
+        share.setTextSize(12);
         share.setOnClickListener(v -> shareHunterProfile());
-        buttons.addView(edit, new LinearLayout.LayoutParams(0, -2, 1));
-        buttons.addView(share, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams actionLp = new LinearLayout.LayoutParams(0, dp(46), 1f);
+        actionLp.setMargins(0, 0, dp(5), 0);
+        buttons.addView(edit, actionLp);
+        LinearLayout.LayoutParams shareLp = new LinearLayout.LayoutParams(0, dp(46), 1f);
+        shareLp.setMargins(dp(5), 0, 0, 0);
+        buttons.addView(share, shareLp);
         card.addView(buttons);
 
-        page.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
+        cardLp.setMargins(0, dp(5), 0, dp(8));
+        page.addView(card, cardLp);
     }
 
     int rankAccentColor() {
@@ -2356,23 +2423,39 @@ public class MainActivity extends Activity {
         if (!avatarUri.isEmpty()) {
             try {
                 Bitmap selected = MediaStore.Images.Media.getBitmap(getContentResolver(), Uri.parse(avatarUri));
-                if (selected != null) return Bitmap.createScaledBitmap(selected, 400, 400, true);
+                if (selected != null) {
+                    int sourceW = selected.getWidth(), sourceH = selected.getHeight();
+                    int cropW = sourceW, cropH = sourceH;
+                    if ((long) sourceW * 4 > (long) sourceH * 3) cropW = Math.max(1, sourceH * 3 / 4);
+                    else cropH = Math.max(1, sourceW * 4 / 3);
+                    int left = Math.max(0, (sourceW - cropW) / 2);
+                    int top = Math.max(0, (sourceH - cropH) / 2);
+                    Bitmap cropped = Bitmap.createBitmap(selected, left, top, cropW, cropH);
+                    return Bitmap.createScaledBitmap(cropped, 300, 400, true);
+                }
             } catch (Exception ignored) { }
         }
-        Bitmap bitmap = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888);
+        Bitmap bitmap = Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(Color.rgb(5, 12, 35));
-        canvas.drawRect(0, 0, 400, 400, paint);
+        paint.setShader(new android.graphics.LinearGradient(0, 0, 300, 400,
+            Color.rgb(3, 23, 58), Color.rgb(0, 5, 20), android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, 300, 400, paint);
+        paint.setShader(null);
         paint.setColor(Color.rgb(0, 170, 255));
-        canvas.drawCircle(200, 145, 82, paint);
-        paint.setColor(Color.rgb(10, 20, 45));
-        canvas.drawOval(new RectF(95, 220, 305, 430), paint);
+        canvas.drawCircle(150, 125, 78, paint);
+        paint.setColor(Color.rgb(7, 16, 38));
+        canvas.drawOval(new RectF(48, 205, 252, 430), paint);
+        paint.setColor(Color.rgb(85, 205, 255));
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(4);
+        canvas.drawRoundRect(new RectF(7, 7, 293, 393), 18, 18, paint);
+        paint.setStyle(Paint.Style.FILL);
         paint.setColor(Color.WHITE);
         paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        paint.setTextSize(46);
-        canvas.drawText("HUNTER", 200, 365, paint);
+        paint.setTypeface(hunterTypeface(true));
+        paint.setTextSize(28);
+        canvas.drawText("HUNTER", 150, 365, paint);
         return bitmap;
     }
 
@@ -2392,7 +2475,7 @@ public class MainActivity extends Activity {
             paint.setStyle(Paint.Style.FILL);
 
             paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            paint.setTypeface(hunterTypeface(true));
             paint.setColor(BLUE);
             paint.setTextSize(62);
             canvas.drawText("SOLO LEVELING", width / 2f, 115, paint);
