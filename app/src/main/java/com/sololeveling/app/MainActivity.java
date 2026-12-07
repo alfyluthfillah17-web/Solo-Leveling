@@ -2162,7 +2162,7 @@ public class MainActivity extends Activity {
         }
         panel.addView(detailBox, new LinearLayout.LayoutParams(-1, -2));
         spaceOn(panel, dp(18));
-        TextView reward = text("◈     " + tr("REWARD", "REWARD") + "     ◈", 13, Color.rgb(100, 220, 255));
+        reward = text("◈     " + tr("REWARD", "REWARD") + "     ◈", 13, Color.rgb(100, 220, 255));
         reward.setGravity(Gravity.CENTER); reward.setLetterSpacing(0.25f); panel.addView(reward);
         LinearLayout rewardBox = new LinearLayout(this); rewardBox.setGravity(Gravity.CENTER);
         rewardBox.setPadding(dp(12), dp(14), dp(12), dp(14));
