@@ -90,6 +90,14 @@ public class MainActivity extends Activity {
     };
     TextToSpeech npcVoice;
     private ToneGenerator systemTone;
+    private android.media.Ringtone previewRingtone;
+
+    private void stopTonePreview() {
+        if (previewRingtone != null) {
+            try { if (previewRingtone.isPlaying()) previewRingtone.stop(); } catch (Exception ignored) { }
+            previewRingtone = null;
+        }
+    }
     boolean npcVoiceReady = false;
     static final int LOCATION_PERMISSION_REQUEST = 8801;
     static final int PRAYER_LOCATION_PERMISSION_REQUEST = 8802;
@@ -639,6 +647,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        stopTonePreview();
         activityResumed = false;
         clockHandler.removeCallbacks(clockTick);
         if (joggingMap != null) {
@@ -648,6 +657,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        stopTonePreview();
         if (systemTone != null) {
             try { systemTone.release(); } catch (Exception ignored) { }
             systemTone = null;
@@ -951,7 +961,21 @@ public class MainActivity extends Activity {
             toneSection.addView(toneSpinner);
 
             Button testTone = holoButton(tr("▶  UJI NADA", "▶  TEST TONE"));
+            Button stopTone = holoButton(tr("■  BERHENTI", "■  STOP"));
+            stopTone.setEnabled(false);
+            stopTone.setAlpha(0.55f);
+            stopTone.setOnClickListener(v -> {
+                stopTonePreview();
+                stopTone.setEnabled(false);
+                stopTone.setAlpha(0.55f);
+                testTone.setEnabled(true);
+                Toast.makeText(this, tr("Uji nada dihentikan.", "Tone preview stopped."),
+                    Toast.LENGTH_SHORT).show();
+            });
             testTone.setOnClickListener(v -> {
+                stopTonePreview();
+                stopTone.setEnabled(false);
+                stopTone.setAlpha(0.55f);
                 int pos = toneSpinner.getSelectedItemPosition();
                 if (pos < 0 || pos >= toneValues.length) pos = 0;
                 String selected = toneValues[pos];
@@ -972,18 +996,24 @@ public class MainActivity extends Activity {
                             Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    android.media.Ringtone ringtone =
-                        android.media.RingtoneManager.getRingtone(this, uri);
-                    if (ringtone != null) ringtone.play();
-                    else Toast.makeText(this, tr("Nada tidak tersedia.", "Tone unavailable."),
-                        Toast.LENGTH_SHORT).show();
+                    previewRingtone = android.media.RingtoneManager.getRingtone(this, uri);
+                    if (previewRingtone != null) {
+                        previewRingtone.play();
+                        stopTone.setEnabled(true);
+                        stopTone.setAlpha(1.0f);
+                    } else {
+                        Toast.makeText(this, tr("Nada tidak tersedia.", "Tone unavailable."),
+                            Toast.LENGTH_SHORT).show();
+                    }
                 } catch (Exception ex) {
+                    previewRingtone = null;
                     android.util.Log.e("HunterSettings", "Gagal memutar nada", ex);
                     Toast.makeText(this, tr("Tidak dapat memutar nada.", "Unable to play tone."),
                         Toast.LENGTH_SHORT).show();
                 }
             });
             toneSection.addView(testTone);
+            toneSection.addView(stopTone);
             page.addView(toneSection);
 
             // Pengingat
