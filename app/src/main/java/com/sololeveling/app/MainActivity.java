@@ -2352,9 +2352,6 @@ public class MainActivity extends Activity {
         startActivityForResult(intent, PICK_AVATAR);
     }
 
-    @Override
-    
-
     Bitmap getHunterAvatar() {
         if (!avatarUri.isEmpty()) {
             try {
