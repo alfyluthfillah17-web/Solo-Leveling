@@ -2162,8 +2162,8 @@ public class MainActivity extends Activity {
         }
         panel.addView(detailBox, new LinearLayout.LayoutParams(-1, -2));
         spaceOn(panel, dp(18));
-        reward = text("◈     " + tr("REWARD", "REWARD") + "     ◈", 13, Color.rgb(100, 220, 255));
-        reward.setGravity(Gravity.CENTER); reward.setLetterSpacing(0.25f); panel.addView(reward);
+        TextView rewardLabel = text("◈     " + tr("REWARD", "REWARD") + "     ◈", 13, Color.rgb(100, 220, 255));
+        rewardLabel.setGravity(Gravity.CENTER); rewardLabel.setLetterSpacing(0.25f); panel.addView(rewardLabel);
         LinearLayout rewardBox = new LinearLayout(this); rewardBox.setGravity(Gravity.CENTER);
         rewardBox.setPadding(dp(12), dp(14), dp(12), dp(14));
         GradientDrawable rewardBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -2204,16 +2204,16 @@ public class MainActivity extends Activity {
             if (!isReducedMotionEnabled()) {
                 android.view.animation.AlphaAnimation flash = new android.view.animation.AlphaAnimation(0.45f, 1f);
                 flash.setDuration(360); title.startAnimation(flash);
-                android.animation.ObjectAnimator glow = android.animation.ObjectAnimator.ofFloat(reward, "alpha", 0.72f, 1f);
+                android.animation.ObjectAnimator glow = android.animation.ObjectAnimator.ofFloat(rewardLabel, "alpha", 0.72f, 1f);
                 glow.setDuration(900); glow.setRepeatMode(android.animation.ValueAnimator.REVERSE);
                 glow.setRepeatCount(android.animation.ValueAnimator.INFINITE); glow.start();
-                reward.setTag(glow);
+                rewardLabel.setTag(glow);
             }
         });
         dialog.setOnDismissListener(d -> {
-            Object tag = reward.getTag();
+            Object tag = rewardLabel.getTag();
             if (tag instanceof android.animation.Animator) ((android.animation.Animator) tag).cancel();
-            reward.setTag(null);
+            rewardLabel.setTag(null);
         });
         dialog.show();
     }
