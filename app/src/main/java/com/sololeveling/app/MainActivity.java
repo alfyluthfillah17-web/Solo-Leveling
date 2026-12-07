@@ -859,37 +859,47 @@ public class MainActivity extends Activity {
     }
 
     void showSettingsMenu() {
+        if (page == null) {
+            android.util.Log.e("HunterSettings", "Container halaman Settings belum dibuat");
+            return;
+        }
+        // Kosongkan hanya area konten; header dan navigasi utama tetap dipertahankan.
+        page.removeAllViews();
         try {
             showSettingsMenuContent();
-        } catch (RuntimeException error) {
-            // Satu kesalahan pada komponen Settings tidak boleh menutup seluruh aplikasi.
+            android.util.Log.i("HunterSettings", "Settings berhasil dirender");
+        } catch (Throwable error) {
+            // Diagnostik diperluas agar kegagalan pembuatan UI terlihat, bukan menjadi layar kosong.
             android.util.Log.e("HunterSettings", "Gagal membangun halaman Settings", error);
+            String detailText = error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage());
             try {
-                save.edit().putString("settings_last_error",
-                    error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage())).apply();
+                save.edit().putString("settings_last_error", detailText).apply();
             } catch (Exception ignored) { }
-            if (page != null) {
-                page.removeAllViews();
-                TextView title = text("SETTINGS TEMPORARILY UNAVAILABLE", 16, Color.WHITE);
-                title.setGravity(Gravity.CENTER);
-                page.addView(title);
-                TextView detail = text(tr(
-                    "Terjadi kesalahan saat memuat pengaturan. Aplikasi tetap berjalan. Tekan Coba Lagi.",
-                    "Settings could not be loaded. The app is still running. Tap Try Again."), 13, Color.LTGRAY);
-                detail.setGravity(Gravity.CENTER);
-                page.addView(detail);
-                Button retry = holoButton(tr("COBA LAGI", "TRY AGAIN"));
-                retry.setOnClickListener(v -> {
-                    page.removeAllViews();
-                    showSettingsMenu();
-                });
-                page.addView(retry);
-            }
+            page.removeAllViews();
+            TextView title = text("SETTINGS ERROR", 18, Color.WHITE);
+            title.setGravity(Gravity.CENTER);
+            page.addView(title, new LinearLayout.LayoutParams(-1, -2));
+            TextView detail = text(detailText, 12, Color.LTGRAY);
+            detail.setGravity(Gravity.CENTER);
+            page.addView(detail, new LinearLayout.LayoutParams(-1, -2));
+            TextView hint = text(tr(
+                "Kirim screenshot pesan error ini agar penyebabnya bisa diperbaiki.",
+                "Send a screenshot of this error so the cause can be fixed."), 12, BLUE);
+            hint.setGravity(Gravity.CENTER);
+            page.addView(hint, new LinearLayout.LayoutParams(-1, -2));
+            Button retry = holoButton(tr("COBA LAGI", "TRY AGAIN"));
+            retry.setOnClickListener(v -> showSettingsMenu());
+            page.addView(retry, new LinearLayout.LayoutParams(-1, -2));
         }
     }
 
     private void showSettingsMenuContent() {
-        HoloFrameLayout p = panel(tr("PENGATURAN SISTEM", "SYSTEM SETTINGS"));
+        // Gunakan panel tanpa auto-attach, lalu pasang tepat satu kali ke container konten.
+        // Ini menghindari ketergantungan pada efek samping panel() saat navigasi berganti.
+        HoloFrameLayout p = panel(tr("PENGATURAN SISTEM", "SYSTEM SETTINGS"), false);
+        LinearLayout.LayoutParams settingsPanelParams = new LinearLayout.LayoutParams(-1, -2);
+        settingsPanelParams.setMargins(0, 5, 0, 10);
+        page.addView(p, settingsPanelParams);
         addPanelText(p, tr("Pilih satu bahasa untuk seluruh antarmuka. Pilihan akan disimpan.", "Choose one language for the entire interface. Your choice will be saved."), 14, Color.WHITE);
         LinearLayout feedbackPanel = settingsSection(tr("EFEK SISTEM", "SYSTEM FEEDBACK"));
         addPanelText(feedbackPanel, tr("Atur suara dan getaran tanpa memengaruhi alarm quest.", "Control sound and vibration independently from quest alarms."), 12, Color.WHITE);
