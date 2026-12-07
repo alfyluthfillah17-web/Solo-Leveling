@@ -1,0 +1,18 @@
+ALARM RELIABILITY V1
+
+Changes in this update:
+1. Daily Quest and Prayer alarms are rescheduled when MainActivity opens/returns to foreground.
+2. RTC_WAKEUP alarms can wake the device to deliver notifications while the screen is locked.
+3. ReminderBootReceiver restores Quest, Prayer, and failure-check alarms after BOOT_COMPLETED.
+4. ReminderBootReceiver also recalculates alarms after system time changes, timezone changes, and app replacement/update.
+5. On Android 12+, the app prefers setExactAndAllowWhileIdle when the user grants Alarms & reminders special access. Without it, the app falls back to setAndAllowWhileIdle (may be delayed by Android).
+6. Settings now includes an ALLOW PRECISE ALARMS button to open Android's special access screen.
+7. Prayer reminder scheduling is also refreshed on app startup.
+
+Important Android limitation:
+- Swiping the app away from Recents normally does not cancel AlarmManager alarms.
+- If the user force-stops the app from Android Settings, Android blocks its receivers/alarms until the user opens the app again.
+- Notifications still require notification permission and an enabled notification channel. Battery restrictions imposed by some device manufacturers may also delay background delivery.
+
+Build verification:
+Gradle could not be run in this environment because neither a system Gradle installation nor a Gradle wrapper is present. Build with the repository's GitHub Actions workflow before installing the APK.

@@ -1,0 +1,17 @@
+MOCKERY FAILURE SYSTEM V2
+
+Included behavior:
+- Training failure check runs at 23:55 local device time on scheduled training days (Mon/Tue/Wed/Fri/Sat).
+- A training day is marked failed if any of its four session exercise checkboxes is still incomplete.
+- Each Prayer Quest is checked 45 minutes after its configured prayer time. If its completion checkbox is still false, it is recorded as missed.
+- Failures are recorded in the existing HunterData history and guarded by per-date/per-prayer keys to avoid duplicate failure entries.
+- A high-priority failure notification is posted. Android does not allow the app to force-open a full-screen dialog from the background; the player taps the notification to open the app and see the NPC encounter.
+- The NPC encounter uses the existing NPC animation, red pulse/shake effects, and the supplied npc_laugh_audio.mp3 asset.
+- Audio sequencing update: the supplied villain laugh now plays first; the Text-to-Speech taunt starts after the laugh completes. Dismissing the encounter stops audio and speech.
+- No EXP deduction is applied for missed Prayer Quest.
+
+Important:
+- Prayer completion is based on the player's manual in-app completion checkbox; the app cannot detect whether prayer was physically performed.
+- Notification permission and an enabled notification channel are required.
+- Force-stopping the app in Android Settings blocks alarms/receivers until the app is opened again.
+- Build verification: ZIP integrity and AndroidManifest XML parse checked. Gradle/APK build and physical-device behavior were not tested in this environment.
