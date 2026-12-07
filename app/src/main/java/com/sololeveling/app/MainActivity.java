@@ -12,6 +12,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Movie;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.net.Uri;
@@ -865,7 +866,7 @@ public class MainActivity extends Activity {
         identity.setPadding(dp(10), dp(10), dp(10), dp(10));
         GradientDrawable identityBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             new int[]{Color.argb(242, 5, 29, 60), Color.argb(238, 1, 9, 25)});
-        identityBg.setCornerRadius(dp(15)); identityBg.setStroke(dp(1), Color.rgb(0, 165, 235));
+        identityBg.setCornerRadius(dp(5)); identityBg.setStroke(dp(2), Color.rgb(0, 185, 255));
         identity.setBackground(identityBg);
         ImageView avatar = new ImageView(this);
         avatar.setImageBitmap(getHunterAvatar()); avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -880,7 +881,12 @@ public class MainActivity extends Activity {
         id.setShadowLayer(dp(10), 0, 0, BLUE); info.addView(id);
         info.addView(text("♙  " + hunterName, 13, Color.rgb(205, 230, 250)));
         info.addView(text("RANK  " + rank() + "      LEVEL  " + String.format(Locale.US, "%02d", level), 13, Color.rgb(100, 215, 255)));
+        TextView barcode = text("▏▎▏▏▎▏▎▎▏▏▎▏▏▎▏", 15, Color.rgb(35, 190, 255));
+        barcode.setLetterSpacing(0.12f); barcode.setShadowLayer(dp(5), 0, 0, BLUE); info.addView(barcode);
         identity.addView(info, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView crest = text("✦", 42, Color.rgb(65, 205, 255));
+        crest.setGravity(Gravity.CENTER); crest.setShadowLayer(dp(16), 0, 0, BLUE);
+        identity.addView(crest, new LinearLayout.LayoutParams(dp(48), dp(70)));
         page.addView(identity, matchParent());
 
         LinearLayout expRow = new LinearLayout(this); expRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -907,19 +913,19 @@ public class MainActivity extends Activity {
         String[] tileNames = {"Training\nQuest", "Prayer\nQuest", "Jogging", "Inventori", "Statistik", "Riwayat", "Status\nHunter", "Pengaturan"};
         String[] tileIcons = {"⚒", "☾", "➤", "▦", "▥", "▤", "♙", "⚙"};
         String[] destinations = {"TRAINING", "PRAYER", "JOGGING", "INVENTORY", "ANALYTICS", "HISTORY", "STATUS", "SETTINGS"};
-        android.widget.GridLayout grid = new android.widget.GridLayout(this); grid.setColumnCount(4); grid.setUseDefaultMargins(false);
+        android.widget.GridLayout grid = new android.widget.GridLayout(this); grid.setColumnCount(2); grid.setUseDefaultMargins(false);
         for (int i = 0; i < tileNames.length; i++) {
             final String destination = destinations[i];
             LinearLayout tile = new LinearLayout(this); tile.setOrientation(LinearLayout.VERTICAL); tile.setGravity(Gravity.CENTER);
             tile.setPadding(dp(3), dp(7), dp(3), dp(7));
             GradientDrawable tileBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.rgb(7, 34, 67), Color.rgb(2, 12, 29)});
-            tileBg.setCornerRadius(dp(11)); tileBg.setStroke(dp(1), Color.rgb(0, 145, 220)); tile.setBackground(tileBg);
+            tileBg.setCornerRadius(dp(4)); tileBg.setStroke(dp(1), Color.rgb(0, 175, 245)); tile.setBackground(tileBg);
             TextView icon = text(tileIcons[i], 27, Color.rgb(65, 205, 255)); icon.setGravity(Gravity.CENTER); icon.setShadowLayer(dp(8), 0, 0, BLUE); tile.addView(icon);
             TextView name = text(tileNames[i], 10, Color.WHITE); name.setGravity(Gravity.CENTER); tile.addView(name);
             tile.setOnClickListener(v -> { currentMenu = destination; buildUI(); });
-            android.widget.GridLayout.LayoutParams glp = new android.widget.GridLayout.LayoutParams(); glp.width = 0; glp.height = dp(84);
-            glp.columnSpec = android.widget.GridLayout.spec(i % 4, 1f); glp.rowSpec = android.widget.GridLayout.spec(i / 4);
+            android.widget.GridLayout.LayoutParams glp = new android.widget.GridLayout.LayoutParams(); glp.width = 0; glp.height = dp(94);
+            glp.columnSpec = android.widget.GridLayout.spec(i % 2, 1f); glp.rowSpec = android.widget.GridLayout.spec(i / 2);
             glp.setMargins(dp(3), dp(4), dp(3), dp(4)); grid.addView(tile, glp);
         }
         LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(-1, -2); gridLp.setMargins(0, dp(5), 0, dp(5)); page.addView(grid, gridLp);
@@ -927,7 +933,7 @@ public class MainActivity extends Activity {
         LinearLayout daily = new LinearLayout(this); daily.setGravity(Gravity.CENTER_VERTICAL); daily.setPadding(dp(12), dp(12), dp(12), dp(12));
         GradientDrawable dailyBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
             new int[]{Color.rgb(4, 28, 58), Color.rgb(2, 11, 29)});
-        dailyBg.setCornerRadius(dp(12)); dailyBg.setStroke(dp(1), Color.rgb(0, 155, 225)); daily.setBackground(dailyBg);
+        dailyBg.setCornerRadius(dp(5)); dailyBg.setStroke(dp(2), Color.rgb(0, 175, 245)); daily.setBackground(dailyBg);
         daily.addView(text("▤", 25, Color.rgb(85, 205, 255)));
         LinearLayout dailyText = new LinearLayout(this); dailyText.setOrientation(LinearLayout.VERTICAL); dailyText.setPadding(dp(10), 0, 0, 0);
         dailyText.addView(text("Daily Quest", 15, Color.WHITE));
@@ -1884,28 +1890,48 @@ public class MainActivity extends Activity {
         private final Paint auraPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float[] phase = new float[]{0.10f, 0.32f, 0.57f, 0.79f, 0.91f};
         private final float[] speed = new float[]{0.000018f, 0.000024f, 0.000015f, 0.000021f, 0.000013f};
+        private Movie auraMovie;
+        private long movieStartedAt;
         AuraOverlayView(android.content.Context context) {
             super(context); setClickable(false); setFocusable(false);
             setLayerType(View.LAYER_TYPE_HARDWARE, null);
+            try (java.io.InputStream in = context.getAssets().open("dark_aura.gif")) {
+                auraMovie = Movie.decodeStream(in);
+            } catch (Exception ignored) { auraMovie = null; }
         }
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             if (isReducedMotionEnabled() || !activityResumed) { postInvalidateDelayed(500); return; }
             float w = getWidth(), h = getHeight(); if (w <= 0 || h <= 0) return;
             long now = android.os.SystemClock.uptimeMillis();
-            // Beberapa kabut radial besar yang bergerak lambat membentuk aura gelap.
+            // Real animated shadow-aura GIF, kept subtle so text and controls remain readable.
+            if (auraMovie != null && auraMovie.width() > 0 && auraMovie.height() > 0) {
+                if (movieStartedAt == 0L) movieStartedAt = now;
+                int duration = Math.max(1, auraMovie.duration());
+                auraMovie.setTime((int)((now - movieStartedAt) % duration));
+                float scale = Math.max(w / auraMovie.width(), h / auraMovie.height());
+                float dw = auraMovie.width() * scale, dh = auraMovie.height() * scale;
+                canvas.save();
+                canvas.translate((w - dw) / 2f, (h - dh) / 2f);
+                canvas.scale(scale, scale);
+                auraPaint.setAlpha(48);
+                auraMovie.draw(canvas, 0, 0, auraPaint);
+                canvas.restore();
+            }
+            // Radial blue energy clouds add depth around the animated GIF.
             for (int i = 0; i < phase.length; i++) {
                 float x = (float)((phase[i] + now * speed[i]) % 1.0) * w;
                 float y = h * (0.16f + ((i * 17) % 68) / 100f);
                 float radius = Math.max(dp(70), w * (0.22f + (i % 2) * 0.08f));
-                int alpha = 15 + (int)(9 * Math.abs(Math.sin(now / 1700.0 + i)));
+                int alpha = 18 + (int)(13 * Math.abs(Math.sin(now / 1700.0 + i)));
+                auraPaint.setAlpha(255);
                 auraPaint.setShader(new android.graphics.RadialGradient(x, y, radius,
-                    new int[]{Color.argb(alpha, 0, 70, 150), Color.argb(alpha / 2, 0, 30, 75), Color.TRANSPARENT},
+                    new int[]{Color.argb(alpha, 0, 105, 220), Color.argb(alpha / 2, 0, 40, 105), Color.TRANSPARENT},
                     new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
                 canvas.drawCircle(x, y, radius, auraPaint);
             }
-            auraPaint.setShader(null);
-            postInvalidateDelayed(85);
+            auraPaint.setShader(null); auraPaint.setAlpha(255);
+            postInvalidateDelayed(65);
         }
         @Override protected void onDetachedFromWindow() { auraPaint.setShader(null); super.onDetachedFromWindow(); }
     }
@@ -2088,78 +2114,106 @@ public class MainActivity extends Activity {
 
     private void showQuestCompletedDialogNow(String questName, int reward, String detail) {
         if (isFinishing() || isDestroyed()) return;
+        FrameLayout stage = new FrameLayout(this);
+        stage.setPadding(dp(12), dp(18), dp(12), dp(18));
+        stage.setBackgroundColor(Color.rgb(0, 3, 12));
+        stage.addView(new AngularHoloFrameView(this, false), new FrameLayout.LayoutParams(-1, -1));
+        stage.addView(new AuraOverlayView(this), new FrameLayout.LayoutParams(-1, -1));
+
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER_HORIZONTAL);
-        panel.setPadding(dp(20), dp(22), dp(20), dp(18));
-        GradientDrawable frame = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.rgb(5, 34, 70), Color.rgb(2, 8, 24)});
-        frame.setCornerRadius(dp(8));
-        frame.setStroke(dp(2), Color.rgb(0, 185, 255));
-        panel.setBackground(frame);
-
-        TextView crest = text("✦", 38, Color.rgb(75, 205, 255));
-        crest.setGravity(Gravity.CENTER);
-        crest.setShadowLayer(dp(12), 0, 0, Color.rgb(0, 145, 255));
+        panel.setPadding(dp(20), dp(26), dp(20), dp(22));
+        panel.setBackgroundColor(Color.TRANSPARENT);
+        TextView crest = text("✦", 42, Color.rgb(100, 220, 255));
+        crest.setGravity(Gravity.CENTER); crest.setShadowLayer(dp(18), 0, 0, Color.rgb(0, 145, 255));
         panel.addView(crest);
-        TextView brand = text("S O L O   L E V E L I N G", 11, Color.WHITE);
-        brand.setGravity(Gravity.CENTER);
-        brand.setLetterSpacing(0.18f);
-        panel.addView(brand);
-        TextView system = text("H U N T E R   S Y S T E M", 9, Color.rgb(90, 195, 245));
-        system.setGravity(Gravity.CENTER);
-        panel.addView(system);
-        spaceOn(panel, dp(16));
-        TextView title = text("QUEST COMPLETED!", 23, Color.WHITE);
-        title.setGravity(Gravity.CENTER);
-        title.setTypeface(hunterTypeface(true));
-        title.setShadowLayer(dp(10), 0, 0, Color.rgb(0, 165, 255));
-        panel.addView(title);
-        TextView questIcon = text("⚒", 34, Color.rgb(95, 215, 255));
-        questIcon.setGravity(Gravity.CENTER);
-        questIcon.setShadowLayer(dp(10), 0, 0, Color.rgb(0, 155, 255));
-        panel.addView(questIcon);
-        TextView quest = text(questName, 16, Color.rgb(175, 230, 255));
-        quest.setGravity(Gravity.CENTER);
-        quest.setPadding(0, dp(3), 0, dp(10));
-        quest.setTypeface(hunterTypeface(true));
-        panel.addView(quest);
-        TextView detailView = text("☑  " + (detail == null ? tr("Target berhasil diselesaikan.", "Objective successfully completed.") : detail), 13, Color.WHITE);
-        detailView.setGravity(Gravity.CENTER);
-        detailView.setPadding(dp(10), dp(12), dp(10), dp(16));
-        GradientDrawable detailBg = new GradientDrawable();
-        detailBg.setColor(Color.rgb(3, 18, 39)); detailBg.setCornerRadius(dp(8));
-        detailBg.setStroke(dp(1), Color.rgb(0, 110, 185)); detailView.setBackground(detailBg);
-        panel.addView(detailView, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout rewardBox = new LinearLayout(this);
-        rewardBox.setGravity(Gravity.CENTER);
-        rewardBox.setPadding(dp(12), dp(13), dp(12), dp(13));
-        GradientDrawable rewardBg = new GradientDrawable();
-        rewardBg.setColor(Color.rgb(3, 20, 44));
-        rewardBg.setCornerRadius(dp(8));
-        rewardBg.setStroke(dp(1), Color.rgb(0, 150, 225));
-        rewardBox.setBackground(rewardBg);
-        TextView rewardText = text("◈  " + tr("DIPEROLEH: ", "EARNED: ") + reward + " XP", 19, Color.rgb(95, 220, 255));
-        rewardText.setTypeface(hunterTypeface(true));
-        rewardBox.addView(rewardText);
-        panel.addView(rewardBox, new LinearLayout.LayoutParams(-1, -2));
+        TextView brand = text("S O L O   L E V E L I N G", 12, Color.WHITE);
+        brand.setGravity(Gravity.CENTER); brand.setLetterSpacing(0.24f); panel.addView(brand);
+        TextView system = text("H U N T E R   S Y S T E M", 10, Color.rgb(90, 205, 255));
+        system.setGravity(Gravity.CENTER); system.setLetterSpacing(0.22f); panel.addView(system);
+        spaceOn(panel, dp(22));
 
-        FrameLayout completionStage = new FrameLayout(this);
-        completionStage.setPadding(dp(5), dp(5), dp(5), dp(5));
-        completionStage.setBackgroundColor(Color.rgb(1, 5, 16));
-        completionStage.addView(new AuraOverlayView(this), new FrameLayout.LayoutParams(-1, -1));
-        completionStage.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-        AlertDialog dialog = new AlertDialog.Builder(this).setView(completionStage)
-            .setPositiveButton(tr("LANJUTKAN  »", "CONTINUE  »"), (d, which) -> buildUI())
-            .setCancelable(true).create();
-        dialog.setOnShowListener(d -> {
-            android.widget.Button button = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            if (button != null) {
-                button.setTextColor(Color.rgb(0, 185, 255));
-                button.setTypeface(hunterTypeface(true));
+        TextView title = text("QUEST COMPLETED!", 25, Color.WHITE);
+        title.setGravity(Gravity.CENTER); title.setTypeface(hunterTypeface(true));
+        title.setShadowLayer(dp(16), 0, 0, Color.rgb(0, 175, 255));
+        GradientDrawable titleFrame = new GradientDrawable();
+        titleFrame.setColor(Color.argb(58, 0, 125, 220)); titleFrame.setCornerRadius(dp(2));
+        titleFrame.setStroke(dp(2), Color.rgb(40, 205, 255));
+        title.setPadding(dp(8), dp(12), dp(8), dp(12)); title.setBackground(titleFrame);
+        panel.addView(title, new LinearLayout.LayoutParams(-1, -2));
+        spaceOn(panel, dp(18));
+
+        TextView icon = text("❧     ⚒     ❧", 31, Color.rgb(95, 220, 255));
+        icon.setGravity(Gravity.CENTER); icon.setShadowLayer(dp(12), 0, 0, BLUE); panel.addView(icon);
+        TextView quest = text(questName, 18, Color.WHITE); quest.setGravity(Gravity.CENTER);
+        quest.setTypeface(hunterTypeface(true)); quest.setPadding(0, dp(4), 0, dp(16)); panel.addView(quest);
+
+        LinearLayout detailBox = new LinearLayout(this); detailBox.setOrientation(LinearLayout.VERTICAL);
+        detailBox.setPadding(dp(15), dp(14), dp(15), dp(14));
+        GradientDrawable detailBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.argb(155, 3, 30, 60), Color.argb(180, 1, 9, 25)});
+        detailBg.setCornerRadius(dp(8)); detailBg.setStroke(dp(1), Color.rgb(0, 125, 205));
+        detailBox.setBackground(detailBg);
+        String[] lines = (detail == null ? tr("Target berhasil diselesaikan.", "Objective successfully completed.") : detail).split("\n");
+        for (String line : lines) {
+            TextView row = text("☑     " + line, 14, Color.WHITE);
+            row.setPadding(dp(3), dp(5), dp(3), dp(5)); detailBox.addView(row);
+        }
+        panel.addView(detailBox, new LinearLayout.LayoutParams(-1, -2));
+        spaceOn(panel, dp(18));
+        TextView reward = text("◈     " + tr("REWARD", "REWARD") + "     ◈", 13, Color.rgb(100, 220, 255));
+        reward.setGravity(Gravity.CENTER); reward.setLetterSpacing(0.25f); panel.addView(reward);
+        LinearLayout rewardBox = new LinearLayout(this); rewardBox.setGravity(Gravity.CENTER);
+        rewardBox.setPadding(dp(12), dp(14), dp(12), dp(14));
+        GradientDrawable rewardBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.argb(175, 4, 38, 75), Color.argb(190, 1, 12, 30)});
+        rewardBg.setCornerRadius(dp(3)); rewardBg.setStroke(dp(2), Color.rgb(0, 190, 255));
+        rewardBox.setBackground(rewardBg);
+        TextView earned = text("EXP     Earned:  " + reward + " XP", 20, Color.rgb(120, 225, 255));
+        earned.setTypeface(hunterTypeface(true)); earned.setShadowLayer(dp(10), 0, 0, BLUE); rewardBox.addView(earned);
+        panel.addView(rewardBox, new LinearLayout.LayoutParams(-1, -2));
+        spaceOn(panel, dp(22));
+
+        Button proceed = holoButton("CONTINUE     ❯❯");
+        proceed.setTextSize(17); proceed.setPadding(dp(12), dp(8), dp(12), dp(8));
+        GradientDrawable proceedBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.rgb(8, 75, 130), Color.rgb(2, 20, 48)});
+        proceedBg.setCornerRadius(dp(28)); proceedBg.setStroke(dp(2), Color.rgb(0, 205, 255));
+        proceed.setBackground(proceedBg);
+        panel.addView(proceed, new LinearLayout.LayoutParams(-1, dp(58)));
+        stage.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(stage).setCancelable(false).create();
+        proceed.setOnClickListener(v -> { dialog.dismiss(); buildUI(); });
+        proceed.setOnTouchListener((v, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                v.animate().scaleX(0.96f).scaleY(0.96f).alpha(0.78f).setDuration(75).start();
+            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                v.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(150).start();
             }
-            panel.setAlpha(0f); panel.setScaleX(0.94f); panel.setScaleY(0.94f);
-            panel.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(motionDuration(300)).start();
+            return false;
+        });
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels - dp(18), -2);
+            }
+            panel.setAlpha(0f); panel.setScaleX(0.90f); panel.setScaleY(0.90f);
+            panel.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(motionDuration(420)).start();
+            if (!isReducedMotionEnabled()) {
+                android.view.animation.AlphaAnimation flash = new android.view.animation.AlphaAnimation(0.45f, 1f);
+                flash.setDuration(360); title.startAnimation(flash);
+                android.animation.ObjectAnimator glow = android.animation.ObjectAnimator.ofFloat(reward, "alpha", 0.72f, 1f);
+                glow.setDuration(900); glow.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+                glow.setRepeatCount(android.animation.ValueAnimator.INFINITE); glow.start();
+                reward.setTag(glow);
+            }
+        });
+        dialog.setOnDismissListener(d -> {
+            Object tag = reward.getTag();
+            if (tag instanceof android.animation.Animator) ((android.animation.Animator) tag).cancel();
+            reward.setTag(null);
         });
         dialog.show();
     }
@@ -2292,6 +2346,52 @@ public class MainActivity extends Activity {
         row.addView(item, new LinearLayout.LayoutParams(0, -2, 1f));
     }
 
+    /** Angular neon frame with moving energy sweep, corner ornaments and subtle scan lines. */
+    private class AngularHoloFrameView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final boolean red;
+        AngularHoloFrameView(android.content.Context c, boolean red) { super(c); this.red = red; setLayerType(View.LAYER_TYPE_HARDWARE, null); }
+        @Override protected void onDraw(Canvas c) {
+            float w=getWidth(), h=getHeight(); if(w<=0||h<=0)return;
+            long t=android.os.SystemClock.uptimeMillis(); float pulse=isReducedMotionEnabled()?0.8f:0.68f+0.32f*(float)Math.sin(t/420.0);
+            int r=red?255:0, g=red?35:175, b=red?65:255;
+            p.setStyle(Paint.Style.FILL); p.setShader(new android.graphics.LinearGradient(0,0,w,h,Color.argb(225,3,14,32),Color.argb(238,0,4,15),android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0,0,w,h,p); p.setShader(null);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2)); p.setColor(Color.argb((int)(210*pulse),r,g,b));
+            android.graphics.Path path=new android.graphics.Path(); float cut=dp(24);
+            path.moveTo(cut,dp(3)); path.lineTo(w/2-dp(20),dp(3)); path.lineTo(w/2,dp(15)); path.lineTo(w/2+dp(20),dp(3)); path.lineTo(w-cut,dp(3));
+            path.lineTo(w-dp(3),cut); path.lineTo(w-dp(3),h-cut); path.lineTo(w-cut,h-dp(3)); path.lineTo(w/2+dp(20),h-dp(3)); path.lineTo(w/2,h-dp(15)); path.lineTo(w/2-dp(20),h-dp(3)); path.lineTo(cut,h-dp(3)); path.lineTo(dp(3),h-cut); path.lineTo(dp(3),cut); path.close(); c.drawPath(path,p);
+            p.setStrokeWidth(dp(1)); p.setColor(Color.argb(100,r,g,b)); c.drawRect(dp(9),dp(10),w-dp(9),h-dp(10),p);
+            p.setStyle(Paint.Style.FILL); p.setColor(Color.argb(230,r,g,b));
+            for(int i=0;i<4;i++){
+                float x=(i%2==0)?dp(13):w-dp(13), y=(i<2)?dp(13):h-dp(13);
+                c.drawCircle(x,y,dp(2.8f),p);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(1));
+                c.drawCircle(x,y,dp(6.5f),p); p.setStyle(Paint.Style.FILL);
+            }
+            // Corner filigree and double luminous rails echo the reference quest frame.
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(1.4f));
+            p.setColor(Color.argb((int)(150*pulse),r,g,b));
+            for(int side=0;side<4;side++){
+                c.save();
+                if(side==1){c.rotate(90,w/2f,h/2f);} else if(side==2){c.rotate(180,w/2f,h/2f);} else if(side==3){c.rotate(270,w/2f,h/2f);}
+                android.graphics.Path ornament=new android.graphics.Path();
+                ornament.moveTo(dp(10),dp(38)); ornament.cubicTo(dp(10),dp(20),dp(22),dp(10),dp(40),dp(10));
+                ornament.cubicTo(dp(28),dp(17),dp(24),dp(25),dp(20),dp(34));
+                c.drawPath(ornament,p); c.restore();
+            }
+            p.setStrokeWidth(dp(1)); p.setColor(Color.argb(80,r,g,b));
+            c.drawLine(dp(18),dp(18),w-dp(18),dp(18),p);
+            c.drawLine(dp(18),h-dp(18),w-dp(18),h-dp(18),p);
+            float sweep=isReducedMotionEnabled()?0.5f:(float)((t%1900L)/1900.0);
+            float sx=dp(10)+sweep*(w-dp(20));
+            p.setStyle(Paint.Style.FILL); p.setShader(new android.graphics.LinearGradient(sx-dp(26),0,sx+dp(26),0,
+                new int[]{Color.TRANSPARENT,Color.argb((int)(125*pulse),r,g,b),Color.TRANSPARENT},null,android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(sx-dp(26),dp(4),sx+dp(26),h-dp(4),p); p.setShader(null);
+            if(!isReducedMotionEnabled()&&isAttachedToWindow())postInvalidateDelayed(35);
+        }
+    }
+
     // Panel khusus dengan sudut geometris, garis neon, dan denyut cahaya.
     class HoloFrameLayout extends LinearLayout {
         private final Paint framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -2393,8 +2493,14 @@ public class MainActivity extends Activity {
         panel.addView(welcome);
         panel.addView(detail);
 
+        FrameLayout welcomeStage = new FrameLayout(this);
+        welcomeStage.setPadding(dp(8), dp(8), dp(8), dp(8));
+        welcomeStage.setBackgroundColor(Color.rgb(1, 4, 14));
+        welcomeStage.addView(new AngularHoloFrameView(this, false), new FrameLayout.LayoutParams(-1, -1));
+        welcomeStage.addView(new AuraOverlayView(this), new FrameLayout.LayoutParams(-1, -1));
+        welcomeStage.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         AlertDialog dialog = new AlertDialog.Builder(this)
-            .setView(panel)
+            .setView(welcomeStage)
             .setPositiveButton("ACCEPT  /  ENTER SYSTEM", (d, which) -> {
                 Toast.makeText(this, "SYSTEM ONLINE. GOOD LUCK, HUNTER.", Toast.LENGTH_SHORT).show();
             })
@@ -2524,6 +2630,8 @@ public class MainActivity extends Activity {
         frame.setCornerRadius(dp(10));
         frame.setStroke(dp(2), Color.rgb(235, 28, 58));
         panel.setBackground(frame);
+        panel.setClipToPadding(false);
+        panel.setForeground(null);
 
         TextView alert = text("◆  SYSTEM ALERT  ◆", 12, Color.rgb(255, 70, 90));
         alert.setGravity(Gravity.CENTER);
@@ -2558,7 +2666,12 @@ public class MainActivity extends Activity {
         body.setBackground(dialogue);
         panel.addView(body, new LinearLayout.LayoutParams(-1, -2));
 
-        AlertDialog dialog = new AlertDialog.Builder(this).setView(panel)
+        FrameLayout npcStage = new FrameLayout(this);
+        npcStage.setPadding(dp(8), dp(8), dp(8), dp(8));
+        npcStage.setBackgroundColor(Color.rgb(4, 1, 8));
+        npcStage.addView(new AngularHoloFrameView(this, true), new FrameLayout.LayoutParams(-1, -1));
+        npcStage.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(npcStage)
             .setPositiveButton(tr("TUTUP", "CLOSE"), null).setCancelable(true).create();
         final android.animation.ValueAnimator pulse = android.animation.ValueAnimator.ofFloat(0.72f, 1f);
         pulse.setDuration(430);
@@ -2570,6 +2683,10 @@ public class MainActivity extends Activity {
             face.setAlpha(0.88f + (v * 0.12f));
         });
         dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels - dp(18), -2);
+            }
             pulse.start();
             android.widget.Button close = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (close != null) { close.setTextColor(Color.rgb(255, 65, 85)); close.setTypeface(hunterTypeface(true)); }
