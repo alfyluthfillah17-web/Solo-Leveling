@@ -190,9 +190,26 @@ public final class ReminderScheduler {
         if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pending = PendingIntent.getBroadcast(context, requestCode, intent, flags);
         try {
-            if (Build.VERSION.SDK_INT >= 23) alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending);
-            else alarm.set(AlarmManager.RTC_WAKEUP, atMillis, pending);
+            setReliableAlarm(alarm, atMillis, pending);
         } catch (SecurityException ignored) { }
+    }
+
+    /** Prefer exact wake-up alarms when Android grants the special access; otherwise use an idle-aware fallback. */
+    private static void setReliableAlarm(AlarmManager alarm, long atMillis, PendingIntent pending) {
+        if (Build.VERSION.SDK_INT >= 23) {
+            boolean exactAllowed = Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms();
+            if (exactAllowed) {
+                try {
+                    alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending);
+                    return;
+                } catch (SecurityException ignored) {
+                    // Access may have been revoked between the permission check and scheduling.
+                }
+            }
+            alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending);
+        } else {
+            alarm.setExact(AlarmManager.RTC_WAKEUP, atMillis, pending);
+        }
     }
 
     private static void cancelFailure(Context context, int requestCode, String key) {
@@ -222,8 +239,7 @@ public final class ReminderScheduler {
         if (alarm == null) return;
         PendingIntent pending = pendingIntent(context, requestCode, key);
         try {
-            if (Build.VERSION.SDK_INT >= 23) alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending);
-            else alarm.set(AlarmManager.RTC_WAKEUP, atMillis, pending);
+            setReliableAlarm(alarm, atMillis, pending);
         } catch (SecurityException ignored) {
             // Inexact alarms are used deliberately; no special exact-alarm permission is required.
         }
