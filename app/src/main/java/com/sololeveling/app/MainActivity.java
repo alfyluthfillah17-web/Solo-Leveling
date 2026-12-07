@@ -211,6 +211,7 @@ public class MainActivity extends Activity {
         applyNotificationDestination(getIntent());
         ReminderScheduler.createChannels(this);
         ReminderScheduler.scheduleDailyQuestReminder(this);
+        ReminderScheduler.schedulePrayerReminders(this);
         ReminderScheduler.scheduleFailureChecks(this);
         if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
@@ -689,6 +690,11 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         activityResumed = true;
+        // Refresh local-time alarms whenever the app returns to foreground.
+        ReminderScheduler.createChannels(this);
+        ReminderScheduler.scheduleDailyQuestReminder(this);
+        ReminderScheduler.schedulePrayerReminders(this);
+        ReminderScheduler.scheduleFailureChecks(this);
         if (clockView != null) {
             clockHandler.removeCallbacks(clockTick);
             clockHandler.post(clockTick);
@@ -1156,6 +1162,32 @@ public class MainActivity extends Activity {
                 }
             });
             reminders.addView(notificationPermission);
+
+            Button exactAlarmPermission = holoButton(
+                tr("IZINKAN ALARM TEPAT WAKTU", "ALLOW PRECISE ALARMS"));
+            exactAlarmPermission.setOnClickListener(v -> {
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    android.app.AlarmManager alarmManager = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                    if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
+                        try {
+                            Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                Uri.parse("package:" + getPackageName()));
+                            startActivity(intent);
+                        } catch (Exception ex) {
+                            Toast.makeText(this, tr("Buka Pengaturan > Aplikasi > Akses khusus > Alarm & pengingat.",
+                                "Open Settings > Apps > Special app access > Alarms & reminders."), Toast.LENGTH_LONG).show();
+                        }
+                    } else {
+                        ReminderScheduler.scheduleDailyQuestReminder(this);
+                        ReminderScheduler.schedulePrayerReminders(this);
+                        ReminderScheduler.scheduleFailureChecks(this);
+                        Toast.makeText(this, tr("Alarm tepat waktu sudah diizinkan.", "Precise alarms are already allowed."), Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Toast.makeText(this, tr("Perangkat ini tidak memerlukan izin alarm khusus.", "This Android version does not require special alarm access."), Toast.LENGTH_SHORT).show();
+                }
+            });
+            reminders.addView(exactAlarmPermission);
             page.addView(reminders);
 
             TextView footer = text(
@@ -2109,29 +2141,40 @@ public class MainActivity extends Activity {
 
     void playNpcMockery() {
         stopNpcMockeryAudio();
-        // Putar tawa NPC dari aset lokal, lalu lanjutkan dengan ejekan Text-to-Speech.
+        // Urutan audio dibuat jelas: tawa referensi selesai dahulu, baru dialog ejekan.
+        final Runnable speakTaunt = () -> {
+            if (isFinishing() || isDestroyed() || npcVoice == null || !npcVoiceReady) return;
+            try {
+                npcVoice.setLanguage(language.equals("id") ? new Locale("id", "ID") : Locale.US);
+                String line = language.equals("id")
+                    ? "Hunter... kegagalanmu... sangat menghibur."
+                    : "Hunter... your failure... is amusing.";
+                if (android.os.Build.VERSION.SDK_INT >= 21)
+                    npcVoice.speak(line, TextToSpeech.QUEUE_FLUSH, null, "npc_mockery_line");
+                else npcVoice.speak(line, TextToSpeech.QUEUE_FLUSH, null);
+            } catch (Exception ignored) { }
+        };
         try {
             npcMockeryPlayer = android.media.MediaPlayer.create(this, R.raw.npc_laugh_audio);
             if (npcMockeryPlayer != null) {
-                npcMockeryPlayer.setVolume(0.82f, 0.82f);
+                npcMockeryPlayer.setVolume(0.92f, 0.92f);
                 npcMockeryPlayer.setOnCompletionListener(mp -> {
                     try { mp.release(); } catch (Exception ignored) { }
                     if (npcMockeryPlayer == mp) npcMockeryPlayer = null;
+                    clockHandler.post(speakTaunt);
+                });
+                npcMockeryPlayer.setOnErrorListener((mp, what, extra) -> {
+                    try { mp.release(); } catch (Exception ignored) { }
+                    if (npcMockeryPlayer == mp) npcMockeryPlayer = null;
+                    clockHandler.post(speakTaunt);
+                    return true;
                 });
                 npcMockeryPlayer.start();
+                return;
             }
         } catch (Exception ignored) { stopNpcMockeryAudio(); }
-
-        if (npcVoice != null && npcVoiceReady) {
-            npcVoice.setLanguage(language.equals("id") ? new Locale("id", "ID") : Locale.US);
-            String line = language.equals("id") ? "Hunter... kegagalanmu... sangat menghibur." : "Hunter... your failure... is amusing.";
-            clockHandler.postDelayed(() -> {
-                if (!isFinishing() && npcVoice != null && npcVoiceReady) {
-                    if (android.os.Build.VERSION.SDK_INT >= 21) npcVoice.speak(line, TextToSpeech.QUEUE_FLUSH, null, "npc_mockery_line");
-                    else npcVoice.speak(line, TextToSpeech.QUEUE_FLUSH, null);
-                }
-            }, 1900);
-        }
+        // Jika aset audio gagal dibuka, dialog TTS tetap menjadi fallback.
+        clockHandler.postDelayed(speakTaunt, 250);
     }
 
     private void stopNpcMockeryAudio() {
