@@ -1,0 +1,24 @@
+SOLO LEVELING — NEXT GEN UI V2
+
+Dashboard / navigation
+- Hunter ID is the primary dashboard identity card: avatar, Hunter ID, Hunter name, Rank, Level, EXP progress, HP/MP, STR/AGI, and copy Hunter ID action.
+- Main navigation uses a compact three-column grid.
+- Decorative “Aura Bayangan Aktif” text was removed from Status and Profile.
+
+Visual effects
+- Added dark_aura.gif to app/src/main/assets. It is drawn as a low-opacity background overlay behind the UI. It pauses for reduced-motion or battery-saver mode.
+- Tap interactions use a short translation glitch / scale flash and optional haptic feedback.
+- Existing page scan transition remains.
+
+Quest success
+- Added a blue QUEST COMPLETED popup for Prayer Quest, Daily Quest, Jogging, completed Training Session, and Recovery. It displays the claimed reward amount. Existing claimQuestRewardOnce guards remain responsible for preventing duplicate EXP.
+
+NPC Mockery
+- Kept original npc_laugh.gif and npc_laugh_audio.mp3. playNpcMockery() still starts the laugh automatically and queues TTS after the laugh completes.
+- Updated only the failure window presentation: red horror frame, QUEST FAILED title, NPC label, animated waveform, dialogue panel, and TUTUP button. Dismissal stops MediaPlayer and TTS.
+
+Preserved systems
+- ReminderScheduler, ReminderReceiver, ReminderBootReceiver, GPS service, SharedPreferences progression, language preference, inventory, achievements, and backup/restore logic were not intentionally modified.
+
+Verification status
+- ZIP integrity, manifest/strings XML parsing, GIF frame metadata, and Java delimiter scan checked. Gradle build and physical-device testing not available in this environment.
