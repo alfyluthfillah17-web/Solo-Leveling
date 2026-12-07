@@ -778,12 +778,12 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.TRANSPARENT);
         scroll.addView(root);
 
-        TextView brand = text("S O L O   L E V E L I N G", 23, Color.WHITE);
+        TextView brand = text("SOLO LEVELING", 22, Color.WHITE);
         brand.setGravity(Gravity.CENTER);
         brand.setTypeface(hunterTypeface(true));
         brand.setShadowLayer(14, 0, 0, BLUE);
         root.addView(brand);
-        TextView sub = text("REAL LIFE SYSTEM  //  HUNTER INTERFACE", 10, BLUE);
+        TextView sub = text("HUNTER SYSTEM  •  SHADOW BLUE INTERFACE", 10, BLUE);
         sub.setGravity(Gravity.CENTER);
         root.addView(sub);
         spaceOn(root, 12);
@@ -807,6 +807,16 @@ public class MainActivity extends Activity {
             Button b = holoButton(labels[i]);
             b.setTextSize(11);
             b.setMinHeight(dp(42));
+            b.setTextColor(key.equals(currentMenu) ? Color.rgb(2, 12, 28) : Color.WHITE);
+            if (key.equals(currentMenu)) {
+                GradientDrawable activeNav = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{Color.rgb(85, 215, 255), Color.rgb(0, 145, 220)});
+                activeNav.setCornerRadius(dp(9));
+                activeNav.setStroke(dp(1), Color.rgb(155, 235, 255));
+                b.setBackground(activeNav);
+                b.setElevation(dp(2));
+            }
             b.setPadding(dp(2), 0, dp(2), 0);
             b.setOnClickListener(v -> { currentMenu = key; buildUI(); });
             android.widget.GridLayout.LayoutParams bp = new android.widget.GridLayout.LayoutParams();
@@ -1781,36 +1791,45 @@ public class MainActivity extends Activity {
     // Lapisan partikel energi bayangan untuk Status Window.
     // Low-opacity animated smoke aura. The GIF loops behind the UI and pauses in battery/reduced-motion mode.
     private class AuraOverlayView extends View {
-        private final android.graphics.Movie movie;
-        private final Paint auraPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        private long startedAt = 0L;
+        private final Paint auraPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float[] particlePhase = new float[14];
+        private final float[] particleSpeed = new float[14];
         AuraOverlayView(android.content.Context context) {
             super(context);
-            android.graphics.Movie decoded = null;
-            try {
-                java.io.InputStream input = getAssets().open("dark_aura.gif");
-                decoded = android.graphics.Movie.decodeStream(input);
-                input.close();
-            } catch (Exception ignored) { }
-            movie = decoded;
-            auraPaint.setAlpha(68);
+            java.util.Random random = new java.util.Random(7319L);
+            for (int i = 0; i < particlePhase.length; i++) {
+                particlePhase[i] = random.nextFloat();
+                particleSpeed[i] = 0.000025f + random.nextFloat() * 0.000045f;
+            }
             setClickable(false);
+            setFocusable(false);
         }
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            if (movie == null || isReducedMotionEnabled()) return;
+            if (isReducedMotionEnabled()) return;
             if (!activityResumed) { postInvalidateDelayed(450); return; }
-            if (startedAt == 0L) startedAt = android.os.SystemClock.uptimeMillis();
-            int duration = Math.max(1, movie.duration());
-            movie.setTime((int)((android.os.SystemClock.uptimeMillis() - startedAt) % duration));
-            int saveCount = canvas.save();
-            float scale = Math.max(getWidth() / (float)Math.max(1, movie.width()), getHeight() / (float)Math.max(1, movie.height()));
-            float drawW = movie.width() * scale, drawH = movie.height() * scale;
-            canvas.translate((getWidth() - drawW) / 2f, (getHeight() - drawH) / 2f);
-            canvas.scale(scale, scale);
-            movie.draw(canvas, 0, 0, auraPaint);
-            canvas.restoreToCount(saveCount);
-            postInvalidateDelayed(70);
+            float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            long now = android.os.SystemClock.uptimeMillis();
+            auraPaint.setStyle(Paint.Style.FILL);
+            for (int i = 0; i < particlePhase.length; i++) {
+                float phase = (particlePhase[i] + now * particleSpeed[i]) % 1f;
+                float x = phase * w;
+                float y = h * (0.12f + ((i * 47) % 76) / 100f);
+                float pulse = 0.35f + 0.65f * (float)Math.abs(Math.sin(now / 900.0 + i));
+                int alpha = (int)(24 * pulse);
+                auraPaint.setShader(new android.graphics.RadialGradient(
+                    x, y, dp(42), new int[]{Color.argb(alpha, 0, 145, 255),
+                    Color.argb(0, 0, 90, 190)}, null,
+                    android.graphics.Shader.TileMode.CLAMP));
+                canvas.drawCircle(x, y, dp(42), auraPaint);
+            }
+            auraPaint.setShader(null);
+            postInvalidateDelayed(90);
+        }
+        @Override protected void onDetachedFromWindow() {
+            auraPaint.setShader(null);
+            super.onDetachedFromWindow();
         }
     }
 
@@ -2184,33 +2203,26 @@ public class MainActivity extends Activity {
             super(context);
             setOrientation(LinearLayout.VERTICAL);
             setWillNotDraw(false);
-            setLayerType(View.LAYER_TYPE_HARDWARE, null);
             setBackgroundColor(Color.TRANSPARENT);
         }
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             float w = getWidth(), h = getHeight();
             if (w <= 0 || h <= 0) return;
-            float pulse = isReducedMotionEnabled() ? 0.84f : 0.78f + 0.16f *
-                (float)Math.sin(android.os.SystemClock.uptimeMillis() / 680.0);
-            float radius = dp(12);
+            float radius = dp(11);
             framePaint.setStyle(Paint.Style.FILL);
             framePaint.setShader(new android.graphics.LinearGradient(0, 0, w, h,
-                Color.rgb(7, 26, 52), Color.rgb(2, 9, 24), android.graphics.Shader.TileMode.CLAMP));
+                Color.rgb(5, 21, 43), Color.rgb(2, 8, 21), android.graphics.Shader.TileMode.CLAMP));
             canvas.drawRoundRect(0, 0, w, h, radius, radius, framePaint);
             framePaint.setShader(null);
             framePaint.setStyle(Paint.Style.STROKE);
-            framePaint.setStrokeWidth(dp(1.1f));
-            framePaint.setColor(Color.argb((int)(185 * pulse), 0, 165, 225));
-            canvas.drawRoundRect(dp(1), dp(1), w-dp(1), h-dp(1), radius, radius, framePaint);
-            framePaint.setStrokeWidth(dp(0.7f));
-            framePaint.setColor(Color.argb((int)(72 * pulse), 95, 205, 255));
-            canvas.drawRoundRect(dp(6), dp(6), w-dp(6), h-dp(6), dp(8), dp(8), framePaint);
+            framePaint.setStrokeWidth(dp(1));
+            framePaint.setColor(Color.argb(125, 0, 155, 220));
+            canvas.drawRoundRect(dp(0.5f), dp(0.5f), w-dp(0.5f), h-dp(0.5f),
+                radius, radius, framePaint);
             framePaint.setStyle(Paint.Style.FILL);
-            framePaint.setColor(Color.argb((int)(185 * pulse), 35, 190, 255));
-            float center = w / 2f;
-            canvas.drawRoundRect(center-dp(20), dp(2), center+dp(20), dp(4), dp(2), dp(2), framePaint);
-            if (!isReducedMotionEnabled() && isAttachedToWindow()) postInvalidateDelayed(110);
+            framePaint.setColor(Color.argb(170, 0, 180, 245));
+            canvas.drawRoundRect(dp(12), 0, w-dp(12), dp(2), dp(1), dp(1), framePaint);
         }
     }
 
