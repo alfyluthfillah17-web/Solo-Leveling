@@ -858,205 +858,232 @@ public class MainActivity extends Activity {
         return isReducedMotionEnabled() ? Math.min(90L, normalMs / 4L) : normalMs;
     }
 
+
     void showSettingsMenu() {
+        if (page == null) {
+            android.util.Log.e("HunterSettings", "Container halaman Settings belum tersedia");
+            return;
+        }
+
+        // Bersihkan konten lama, lalu render halaman Settings secara langsung.
+        // Tidak memakai HoloFrameLayout/panel() agar tidak bergantung pada
+        // mekanisme attach otomatis yang sebelumnya membingungkan.
+        page.removeAllViews();
+
         try {
-            showSettingsMenuContent();
-        } catch (RuntimeException error) {
-            // Satu kesalahan pada komponen Settings tidak boleh menutup seluruh aplikasi.
-            android.util.Log.e("HunterSettings", "Gagal membangun halaman Settings", error);
-            try {
-                save.edit().putString("settings_last_error",
-                    error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage())).apply();
-            } catch (Exception ignored) { }
-            if (page != null) {
-                page.removeAllViews();
-                TextView title = text("SETTINGS TEMPORARILY UNAVAILABLE", 16, Color.WHITE);
-                title.setGravity(Gravity.CENTER);
-                page.addView(title);
-                TextView detail = text(tr(
-                    "Terjadi kesalahan saat memuat pengaturan. Aplikasi tetap berjalan. Tekan Coba Lagi.",
-                    "Settings could not be loaded. The app is still running. Tap Try Again."), 13, Color.LTGRAY);
-                detail.setGravity(Gravity.CENTER);
-                page.addView(detail);
-                Button retry = holoButton(tr("COBA LAGI", "TRY AGAIN"));
-                retry.setOnClickListener(v -> {
-                    page.removeAllViews();
-                    showSettingsMenu();
-                });
-                page.addView(retry);
+            TextView title = text("◈  " + tr("PENGATURAN SISTEM", "SYSTEM SETTINGS"), 19, BLUE);
+            title.setGravity(Gravity.CENTER);
+            title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            page.addView(title, new LinearLayout.LayoutParams(-1, -2));
+
+            addPanelText(page,
+                tr("Semua pilihan disimpan otomatis pada perangkat ini.",
+                   "All preferences are saved automatically on this device."),
+                12, Color.LTGRAY);
+
+            // Bahasa
+            LinearLayout languageSection = settingsSection(tr("BAHASA", "LANGUAGE"));
+            Button idButton = holoButton("🇮🇩  BAHASA INDONESIA");
+            Button enButton = holoButton("🇬🇧  ENGLISH");
+            idButton.setOnClickListener(v -> setLanguage("id"));
+            enButton.setOnClickListener(v -> setLanguage("en"));
+            languageSection.addView(idButton);
+            languageSection.addView(enButton);
+            addPanelText(languageSection,
+                tr("Bahasa aktif: ", "Active language: ") +
+                (language.equals("id") ? "Bahasa Indonesia" : "English"),
+                12, BLUE);
+            page.addView(languageSection);
+
+            // Efek sistem
+            LinearLayout feedback = settingsSection(tr("EFEK SISTEM", "SYSTEM FEEDBACK"));
+            addSettingsCheck(feedback,
+                tr("Suara efek sistem", "System sound effects"),
+                "system_sound_enabled", true);
+            addSettingsCheck(feedback,
+                tr("Getaran / haptic feedback", "Vibration / haptic feedback"),
+                "haptic_enabled", true);
+            page.addView(feedback);
+
+            // Performa
+            LinearLayout performance = settingsSection(tr("PERFORMA & ANIMASI", "PERFORMANCE & ANIMATION"));
+            addSettingsCheck(performance,
+                tr("Kurangi animasi", "Reduce motion"),
+                "reduce_motion", false);
+            addSettingsCheck(performance,
+                tr("Mode hemat baterai Hunter", "Hunter battery saver"),
+                "hunter_battery_saver", false);
+            page.addView(performance);
+
+            // Nada
+            LinearLayout toneSection = settingsSection(tr("NADA ALARM & NOTIFIKASI", "ALARM & NOTIFICATION TONE"));
+            addPanelText(toneSection,
+                tr("Pilih nada untuk notifikasi berikutnya.", "Choose the tone for future notifications."),
+                12, Color.WHITE);
+            final String[] toneLabels = language.equals("id")
+                ? new String[]{"Alarm bawaan", "Notifikasi bawaan", "Nada dering bawaan", "Senyap"}
+                : new String[]{"Default alarm", "Default notification", "Default ringtone", "Silent"};
+            final String[] toneValues = {"alarm", "notification", "ringtone", "silent"};
+            Spinner toneSpinner = new Spinner(this);
+            ArrayAdapter<String> toneAdapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, toneLabels);
+            toneAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            toneSpinner.setAdapter(toneAdapter);
+            String storedTone = save.getString("notification_tone", "alarm");
+            int toneIndex = 0;
+            for (int i = 0; i < toneValues.length; i++) {
+                if (toneValues[i].equals(storedTone)) toneIndex = i;
             }
+            toneSpinner.setSelection(toneIndex);
+            toneSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                boolean firstSelection = true;
+                @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (firstSelection) { firstSelection = false; return; }
+                    if (position >= 0 && position < toneValues.length) {
+                        save.edit().putString("notification_tone", toneValues[position]).apply();
+                        Toast.makeText(MainActivity.this,
+                            tr("Pilihan nada disimpan.", "Tone preference saved."),
+                            Toast.LENGTH_SHORT).show();
+                    }
+                }
+                @Override public void onNothingSelected(AdapterView<?> parent) { }
+            });
+            toneSection.addView(toneSpinner);
+
+            Button testTone = holoButton(tr("▶  UJI NADA", "▶  TEST TONE"));
+            testTone.setOnClickListener(v -> {
+                int pos = toneSpinner.getSelectedItemPosition();
+                if (pos < 0 || pos >= toneValues.length) pos = 0;
+                String selected = toneValues[pos];
+                if ("silent".equals(selected)) {
+                    Toast.makeText(this, tr("Mode senyap dipilih.", "Silent mode selected."),
+                        Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                int type = "ringtone".equals(selected)
+                    ? android.media.RingtoneManager.TYPE_RINGTONE
+                    : ("notification".equals(selected)
+                        ? android.media.RingtoneManager.TYPE_NOTIFICATION
+                        : android.media.RingtoneManager.TYPE_ALARM);
+                try {
+                    Uri uri = android.media.RingtoneManager.getDefaultUri(type);
+                    if (uri == null) {
+                        Toast.makeText(this, tr("Nada tidak tersedia.", "Tone unavailable."),
+                            Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    android.media.Ringtone ringtone =
+                        android.media.RingtoneManager.getRingtone(this, uri);
+                    if (ringtone != null) ringtone.play();
+                    else Toast.makeText(this, tr("Nada tidak tersedia.", "Tone unavailable."),
+                        Toast.LENGTH_SHORT).show();
+                } catch (Exception ex) {
+                    android.util.Log.e("HunterSettings", "Gagal memutar nada", ex);
+                    Toast.makeText(this, tr("Tidak dapat memutar nada.", "Unable to play tone."),
+                        Toast.LENGTH_SHORT).show();
+                }
+            });
+            toneSection.addView(testTone);
+            page.addView(toneSection);
+
+            // Pengingat
+            LinearLayout reminders = settingsSection(tr("PENGINGAT QUEST", "QUEST REMINDERS"));
+            addSettingsCheck(reminders,
+                tr("Pengingat salat", "Prayer reminders"),
+                "prayer_reminders_enabled", true);
+            addSettingsCheck(reminders,
+                tr("Pengingat Main Quest & Daily Side Quest", "Main Quest & Daily Side Quest reminders"),
+                "quest_reminders_enabled", true);
+
+            Button reminderTime = holoButton(tr("⏰  ATUR JAM PENGINGAT QUEST", "⏰  SET QUEST REMINDER TIME"));
+            reminderTime.setOnClickListener(v -> {
+                int hour = save.getInt("quest_reminder_hour", 18);
+                int minute = save.getInt("quest_reminder_minute", 0);
+                new TimePickerDialog(this, (picker, h, m) -> {
+                    save.edit().putInt("quest_reminder_hour", h)
+                        .putInt("quest_reminder_minute", m).apply();
+                    try {
+                        ReminderScheduler.scheduleDailyQuestReminder(this);
+                    } catch (RuntimeException ex) {
+                        android.util.Log.e("HunterSettings", "Gagal menjadwalkan quest", ex);
+                    }
+                    Toast.makeText(this,
+                        String.format(Locale.getDefault(), "%02d:%02d", h, m),
+                        Toast.LENGTH_SHORT).show();
+                }, hour, minute, true).show();
+            });
+            reminders.addView(reminderTime);
+
+            Button notificationPermission = holoButton(
+                tr("AKTIFKAN IZIN NOTIFIKASI", "ENABLE NOTIFICATION PERMISSION"));
+            notificationPermission.setOnClickListener(v -> {
+                if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(
+                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
+                        NOTIFICATION_PERMISSION_REQUEST);
+                } else {
+                    Toast.makeText(this,
+                        tr("Izin notifikasi sudah aktif.", "Notification permission is already enabled."),
+                        Toast.LENGTH_SHORT).show();
+                }
+            });
+            reminders.addView(notificationPermission);
+            page.addView(reminders);
+
+            TextView footer = text(
+                tr("PENGATURAN TERSIMPAN OTOMATIS", "SETTINGS ARE SAVED AUTOMATICALLY"),
+                11, BLUE);
+            footer.setGravity(Gravity.CENTER);
+            page.addView(footer);
+
+        } catch (Exception error) {
+            android.util.Log.e("HunterSettings", "Gagal merender Settings", error);
+            page.removeAllViews();
+            TextView errorTitle = text(
+                tr("PENGATURAN GAGAL DIMUAT", "SETTINGS FAILED TO LOAD"), 17, Color.WHITE);
+            errorTitle.setGravity(Gravity.CENTER);
+            page.addView(errorTitle);
+            TextView errorMessage = text(
+                error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage()),
+                12, Color.LTGRAY);
+            page.addView(errorMessage);
+            Button retry = holoButton(tr("COBA LAGI", "TRY AGAIN"));
+            retry.setOnClickListener(v -> showSettingsMenu());
+            page.addView(retry);
         }
     }
 
-    private void showSettingsMenuContent() {
-        HoloFrameLayout p = panel(tr("PENGATURAN SISTEM", "SYSTEM SETTINGS"), false);
-        addPanelText(p, tr("Pilih satu bahasa untuk seluruh antarmuka. Pilihan akan disimpan.", "Choose one language for the entire interface. Your choice will be saved."), 14, Color.WHITE);
-        LinearLayout feedbackPanel = settingsSection(tr("EFEK SISTEM", "SYSTEM FEEDBACK"));
-        addPanelText(feedbackPanel, tr("Atur suara dan getaran tanpa memengaruhi alarm quest.", "Control sound and vibration independently from quest alarms."), 12, Color.WHITE);
-        CheckBox soundToggle = new CheckBox(this);
-        soundToggle.setText(tr("Suara efek sistem", "System sound effects"));
-        soundToggle.setTextColor(Color.WHITE);
-        soundToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(BLUE));
-        soundToggle.setChecked(save.getBoolean("system_sound_enabled", true));
-        soundToggle.setOnCheckedChangeListener((button, checked) -> {
-            save.edit().putBoolean("system_sound_enabled", checked).apply();
-            Toast.makeText(this, tr(checked ? "Suara sistem aktif" : "Suara sistem nonaktif", checked ? "System sounds enabled" : "System sounds disabled"), Toast.LENGTH_SHORT).show();
-        });
-        feedbackPanel.addView(soundToggle);
-        CheckBox hapticToggle = new CheckBox(this);
-        hapticToggle.setText(tr("Getaran / haptic feedback", "Vibration / haptic feedback"));
-        hapticToggle.setTextColor(Color.WHITE);
-        hapticToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(BLUE));
-        hapticToggle.setChecked(save.getBoolean("haptic_enabled", true));
-        hapticToggle.setOnCheckedChangeListener((button, checked) -> {
-            save.edit().putBoolean("haptic_enabled", checked).apply();
-            Toast.makeText(this, tr(checked ? "Getaran aktif" : "Getaran nonaktif", checked ? "Haptic feedback enabled" : "Haptic feedback disabled"), Toast.LENGTH_SHORT).show();
-        });
-        feedbackPanel.addView(hapticToggle);
-        p.addView(feedbackPanel);
-
-        LinearLayout performancePanel = settingsSection(tr("PERFORMA & ANIMASI", "PERFORMANCE & ANIMATION"));
-        addPanelText(performancePanel, tr("Kurangi gerakan visual dan efek berulang untuk kenyamanan serta menghemat baterai. Battery Saver Android juga otomatis mengurangi sebagian animasi.", "Reduce visual motion and repeated effects for comfort and battery savings. Android Battery Saver also automatically reduces some animations."), 12, Color.WHITE);
-        CheckBox motionToggle = new CheckBox(this);
-        motionToggle.setText(tr("Kurangi animasi / Reduce Motion", "Reduce motion / simpler transitions"));
-        motionToggle.setTextColor(Color.WHITE);
-        motionToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(BLUE));
-        motionToggle.setChecked(save.getBoolean("reduce_motion", false));
-        motionToggle.setOnCheckedChangeListener((button, checked) -> {
-            save.edit().putBoolean("reduce_motion", checked).apply();
-            Toast.makeText(this, tr(checked ? "Animasi dikurangi" : "Animasi normal", checked ? "Reduced motion enabled" : "Normal animations enabled"), Toast.LENGTH_SHORT).show();
-        });
-        performancePanel.addView(motionToggle);
-        CheckBox saverToggle = new CheckBox(this);
-        saverToggle.setText(tr("Mode hemat baterai Hunter", "Hunter battery saver mode"));
-        saverToggle.setTextColor(Color.WHITE);
-        saverToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(BLUE));
-        saverToggle.setChecked(save.getBoolean("hunter_battery_saver", false));
-        saverToggle.setOnCheckedChangeListener((button, checked) -> {
-            save.edit().putBoolean("hunter_battery_saver", checked).apply();
-            Toast.makeText(this, tr(checked ? "Efek visual dikurangi untuk hemat baterai" : "Efek visual normal", checked ? "Visual effects reduced to save battery" : "Normal visual effects restored"), Toast.LENGTH_SHORT).show();
-        });
-        performancePanel.addView(saverToggle);
-        addPanelText(performancePanel, tr("Catatan: mode ini mengurangi durasi transisi dan umpan balik visual; tidak mematikan GPS saat Jogging Quest aktif.", "Note: this mode shortens transitions and visual feedback; it does not disable GPS during an active Jogging Quest."), 11, Color.LTGRAY);
-        p.addView(performancePanel);
-
-        LinearLayout tonePanel = settingsSection(tr("NADA ALARM & NOTIFIKASI", "ALARM & NOTIFICATION TONE"));
-        addPanelText(tonePanel,
-            tr("Pilih nada untuk pengingat quest, salat, dan peringatan sistem. Perubahan berlaku untuk notifikasi berikutnya.", "Choose the tone for quest, prayer, and system alerts. Changes apply to future notifications."),
-            12, Color.WHITE);
-        String[] toneLabels = language.equals("id")
-            ? new String[]{"Alarm bawaan", "Notifikasi bawaan", "Nada dering bawaan", "Senyap"}
-            : new String[]{"Default alarm", "Default notification", "Default ringtone", "Silent"};
-        String[] toneValues = {"alarm", "notification", "ringtone", "silent"};
-        Spinner toneSpinner = new Spinner(this);
-        ArrayAdapter<String> toneAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, toneLabels);
-        toneAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        toneSpinner.setAdapter(toneAdapter);
-        String savedTone = save.getString("notification_tone", "alarm");
-        int selectedTone = 0;
-        for (int i = 0; i < toneValues.length; i++) if (toneValues[i].equals(savedTone)) selectedTone = i;
-        toneSpinner.setSelection(selectedTone);
-        toneSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            boolean first = true;
-            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long itemId) {
-                if (first) { first = false; return; }
-                if (position < 0 || position >= toneValues.length) return;
-                save.edit().putString("notification_tone", toneValues[position]).apply();
-                try {
-                    ReminderScheduler.createChannels(MainActivity.this);
-                } catch (RuntimeException error) {
-                    android.util.Log.e("HunterSettings", "Gagal memperbarui kanal nada", error);
-                }
-                Toast.makeText(MainActivity.this,
-                    tr("Nada notifikasi diperbarui. Android dapat menyimpan pengaturan kanal sebelumnya; pilih kanal baru jika diminta.", "Notification tone updated. Android may retain previous channel settings; use the new channel if prompted."),
-                    Toast.LENGTH_LONG).show();
-            }
-            @Override public void onNothingSelected(AdapterView<?> parent) { }
-        });
-        tonePanel.addView(toneSpinner);
-        Button testTone = holoButton(tr("▶  UJI NADA", "▶  TEST TONE"));
-        testTone.setOnClickListener(v -> {
-            int selected = toneSpinner.getSelectedItemPosition();
-            if (selected < 0 || selected >= toneValues.length) selected = 0;
-            String choice = toneValues[selected];
-            if ("silent".equals(choice)) {
-                Toast.makeText(this, tr("Mode senyap aktif.", "Silent mode is selected."), Toast.LENGTH_SHORT).show();
-            } else {
-                int type = "ringtone".equals(choice) ? android.media.RingtoneManager.TYPE_RINGTONE
-                    : ("notification".equals(choice) ? android.media.RingtoneManager.TYPE_NOTIFICATION : android.media.RingtoneManager.TYPE_ALARM);
-                Uri soundUri = android.media.RingtoneManager.getDefaultUri(type);
-                if (soundUri == null) soundUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
-                try {
-                    android.media.Ringtone ringtone = android.media.RingtoneManager.getRingtone(this, soundUri);
-                    if (ringtone != null) ringtone.play();
-                    else Toast.makeText(this, tr("Nada tidak tersedia di perangkat ini.", "This tone is unavailable on this device."), Toast.LENGTH_SHORT).show();
-                } catch (Exception error) {
-                    Toast.makeText(this, tr("Tidak dapat memutar nada pada perangkat ini.", "Unable to play this tone on this device."), Toast.LENGTH_SHORT).show();
-                }
-            }
-        });
-        tonePanel.addView(testTone);
-        p.addView(tonePanel);
-
-        Button id = holoButton("🇮🇩  BAHASA INDONESIA");
-        Button en = holoButton("🇬🇧  ENGLISH");
-        id.setOnClickListener(v -> setLanguage("id"));
-        en.setOnClickListener(v -> setLanguage("en"));
-        p.addView(id); p.addView(en);
-        addPanelText(p, tr("Bahasa aktif: ", "Active language: ") + (language.equals("id") ? "Bahasa Indonesia" : "English"), 13, BLUE);
-
-        LinearLayout reminders = settingsSection(tr("PENGINGAT QUEST DI LUAR APLIKASI", "OFF-APP QUEST REMINDERS"));
-        addPanelText(reminders, tr("Notifikasi tetap dapat muncul saat aplikasi ditutup. Jika latihan belum lengkap hingga 23.55 atau tantangan salat belum ditandai 45 menit setelah jadwal, sistem mengirim peringatan kegagalan NPC. Tidak ada pengurangan EXP.", "Notifications can appear while the app is closed. If training is incomplete by 23:55 or a prayer challenge is not checked within 45 minutes after its scheduled time, the NPC failure alert is sent. No EXP is deducted."), 12, Color.WHITE);
-        CheckBox prayerToggle = new CheckBox(this);
-        prayerToggle.setText(tr("Alarm 5 waktu salat", "Five daily prayer reminders"));
-        prayerToggle.setTextColor(Color.WHITE);
-        prayerToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(BLUE));
-        prayerToggle.setChecked(save.getBoolean("prayer_reminders_enabled", true));
-        prayerToggle.setOnCheckedChangeListener((button, checked) -> {
-            save.edit().putBoolean("prayer_reminders_enabled", checked).apply();
-            if (checked) ReminderScheduler.schedulePrayerReminders(this); else ReminderScheduler.cancelPrayerReminders(this);
-            ReminderScheduler.scheduleFailureChecks(this);
-            Toast.makeText(this, tr(checked ? "Pengingat salat diaktifkan" : "Pengingat salat dimatikan", checked ? "Prayer reminders enabled" : "Prayer reminders disabled"), Toast.LENGTH_SHORT).show();
-        });
-        reminders.addView(prayerToggle);
-        CheckBox questToggle = new CheckBox(this);
-        questToggle.setText(tr("Pengingat Main Quest & Daily Side Quest", "Main Quest & Daily Side Quest reminder"));
-        questToggle.setTextColor(Color.WHITE);
-        questToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(BLUE));
-        questToggle.setChecked(save.getBoolean("quest_reminders_enabled", true));
-        questToggle.setOnCheckedChangeListener((button, checked) -> {
-            save.edit().putBoolean("quest_reminders_enabled", checked).apply();
-            if (checked) ReminderScheduler.scheduleDailyQuestReminder(this); else ReminderScheduler.cancelDailyQuestReminder(this);
-            ReminderScheduler.scheduleFailureChecks(this);
-        });
-        reminders.addView(questToggle);
-        Button questTime = holoButton(tr("⏰  ATUR JAM PENGINGAT QUEST", "⏰  SET QUEST REMINDER TIME"));
-        questTime.setOnClickListener(v -> {
-            int hour = save.getInt("quest_reminder_hour", 18);
-            int minute = save.getInt("quest_reminder_minute", 0);
-            new TimePickerDialog(this, (view, h, m) -> {
-                save.edit().putInt("quest_reminder_hour", h).putInt("quest_reminder_minute", m).apply();
-                ReminderScheduler.scheduleDailyQuestReminder(this);
-                Toast.makeText(this, String.format(Locale.getDefault(), tr("Pengingat quest: %02d:%02d", "Quest reminder: %02d:%02d"), h, m), Toast.LENGTH_SHORT).show();
-            }, hour, minute, true).show();
-        });
-        reminders.addView(questTime);
-        Button permission = holoButton(tr("AKTIFKAN IZIN NOTIFIKASI", "ENABLE NOTIFICATION PERMISSION"));
-        permission.setOnClickListener(v -> {
-            if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
-            else Toast.makeText(this, tr("Izin notifikasi sudah aktif.", "Notification permission is already enabled."), Toast.LENGTH_SHORT).show();
-        });
-        reminders.addView(permission);
-        p.addView(reminders);
-
-        // Attach the Settings root exactly once, after all controls are created.
-        if (page != null && p.getParent() == null) {
-            LinearLayout.LayoutParams settingsParams =
-                new LinearLayout.LayoutParams(-1, -2);
-            settingsParams.setMargins(0, 5, 0, 10);
-            page.addView(p, settingsParams);
+    private void addSettingsCheck(LinearLayout target, String label,
+                                  String preferenceKey, boolean defaultValue) {
+        CheckBox check = new CheckBox(this);
+        check.setText(label);
+        check.setTextColor(Color.WHITE);
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            check.setButtonTintList(android.content.res.ColorStateList.valueOf(BLUE));
         }
+        check.setChecked(save.getBoolean(preferenceKey, defaultValue));
+        check.setOnCheckedChangeListener((button, checked) -> {
+            save.edit().putBoolean(preferenceKey, checked).apply();
+            try {
+                if ("prayer_reminders_enabled".equals(preferenceKey)) {
+                    if (checked) ReminderScheduler.schedulePrayerReminders(this);
+                    else ReminderScheduler.cancelPrayerReminders(this);
+                    ReminderScheduler.scheduleFailureChecks(this);
+                } else if ("quest_reminders_enabled".equals(preferenceKey)) {
+                    if (checked) ReminderScheduler.scheduleDailyQuestReminder(this);
+                    else ReminderScheduler.cancelDailyQuestReminder(this);
+                    ReminderScheduler.scheduleFailureChecks(this);
+                }
+            } catch (RuntimeException ex) {
+                android.util.Log.e("HunterSettings", "Gagal memperbarui jadwal pengingat", ex);
+            }
+            Toast.makeText(this,
+                tr("Pengaturan disimpan.", "Setting saved."),
+                Toast.LENGTH_SHORT).show();
+        });
+        target.addView(check);
     }
 
     void setLanguage(String value) {
