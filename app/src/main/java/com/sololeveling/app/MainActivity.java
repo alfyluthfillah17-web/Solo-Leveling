@@ -328,6 +328,22 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, tr("Tidak dapat menggunakan file ini.", "Unable to use this audio file."), Toast.LENGTH_LONG).show();
             }
         }
+    
+        if (requestCode == PICK_FOOD && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            scanNutritionLabel(data.getData());
+            return;
+        }
+        if (requestCode == PICK_AVATAR && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try {
+                final int flags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                getContentResolver().takePersistableUriPermission(uri, flags);
+            } catch (Exception ignored) { }
+            avatarUri = uri.toString();
+            saveData();
+            buildUI();
+        }
+    
     }
 
     @Override
@@ -2337,23 +2353,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_FOOD && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            scanNutritionLabel(data.getData());
-            return;
-        }
-        if (requestCode == PICK_AVATAR && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            Uri uri = data.getData();
-            try {
-                final int flags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                getContentResolver().takePersistableUriPermission(uri, flags);
-            } catch (Exception ignored) { }
-            avatarUri = uri.toString();
-            saveData();
-            buildUI();
-        }
-    }
+    
 
     Bitmap getHunterAvatar() {
         if (!avatarUri.isEmpty()) {
