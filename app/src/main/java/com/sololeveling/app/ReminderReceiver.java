@@ -56,8 +56,8 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     private void handleMainQuestFailure(Context context, SharedPreferences prefs, boolean id, String dueDate) {
         if (!prefs.getBoolean("quest_reminders_enabled", true) || dueDate == null) return;
-        // Parse tanggal berdasarkan kalender Hunter (WIT), bukan zona waktu perangkat.
-        java.util.TimeZone hunterZone = java.util.TimeZone.getTimeZone("Asia/Jayapura");
+        // Parse tanggal berdasarkan zona waktu lokal perangkat.
+        java.util.TimeZone hunterZone = java.util.TimeZone.getDefault();
         java.util.Calendar c = java.util.Calendar.getInstance(hunterZone, java.util.Locale.US);
         try {
             java.text.SimpleDateFormat parser = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US);

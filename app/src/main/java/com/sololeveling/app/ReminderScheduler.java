@@ -43,10 +43,10 @@ public final class ReminderScheduler {
     }
     static final int QUEST_REQUEST = 9001;
     private static final String[] KEYS = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
-    private static final java.util.TimeZone HUNTER_TIME_ZONE = java.util.TimeZone.getTimeZone("Asia/Jayapura");
+    private static java.util.TimeZone hunterTimeZone() { return java.util.TimeZone.getDefault(); }
 
     private static Calendar hunterCalendar() {
-        return Calendar.getInstance(HUNTER_TIME_ZONE);
+        return Calendar.getInstance(hunterTimeZone());
     }
     static final String FAILURE_CHANNEL_ID = "hunter_failure_alerts_v1";
 
@@ -175,7 +175,7 @@ public final class ReminderScheduler {
 
     private static String dateKey(Calendar c) {
         java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US);
-        format.setTimeZone(HUNTER_TIME_ZONE);
+        format.setTimeZone(hunterTimeZone());
         return format.format(c.getTime());
     }
 

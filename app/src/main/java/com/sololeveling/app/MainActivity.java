@@ -163,8 +163,8 @@ public class MainActivity extends Activity {
         "3 set x 30-45 detik / 15-20 repetisi"
     };
 
-    // Seluruh siklus harian Hunter memakai Waktu Indonesia Timur (WIT).
-    TimeZone hunterTimeZone() { return TimeZone.getTimeZone("Asia/Jayapura"); }
+    // Ikuti zona waktu lokal perangkat agar tanggal, quest, dan riwayat sesuai lokasi pengguna.
+    TimeZone hunterTimeZone() { return TimeZone.getDefault(); }
 
     Calendar hunterCalendar() {
         Calendar calendar = Calendar.getInstance(hunterTimeZone(), Locale.getDefault());
@@ -1257,11 +1257,7 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
-                Location loc = null;
-                if (locationManager != null) {
-                    if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) loc = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-                    if (loc == null && checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) loc = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-                }
+                Location loc = getDeviceLastKnownLocation();
                 if (loc == null) throw new Exception("NO_LOCATION");
                 SimpleDateFormat prayerDateFormat = new SimpleDateFormat("dd-MM-yyyy", Locale.US);
                 prayerDateFormat.setTimeZone(hunterTimeZone());
@@ -1319,6 +1315,11 @@ public class MainActivity extends Activity {
                 }
                 savedRoute.append(']');
                 view.evaluateJavascript("restoreTrack(" + savedRoute + ")", null);
+                // Peta selalu dibuka di posisi perangkat saat ini, bukan di kota/rute lama.
+                Location current = getDeviceLastKnownLocation();
+                if (current != null) view.evaluateJavascript("centerOnDevice(" + current.getLatitude() + "," + current.getLongitude() + ")", null);
+                // Minta satu fix terbaru agar peta tidak bergantung pada cache lokasi lama.
+                requestFreshMapLocation(view);
             }
         });
         joggingMap.loadDataWithBaseURL("https://www.openstreetmap.org", mapHtml(), "text/html", "UTF-8", null);
@@ -1341,6 +1342,42 @@ public class MainActivity extends Activity {
         addPanelText(history, save.getString("jog_history", tr("Belum ada rekaman.", "No recorded sessions yet.")), 12, Color.WHITE);
     }
 
+    Location getDeviceLastKnownLocation() {
+        try {
+            if (locationManager == null) locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+            Location best = null;
+            if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                best = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+            }
+            if (best == null && (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)) {
+                best = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+            }
+            return best;
+        } catch (Exception ignored) { return null; }
+    }
+
+    void requestFreshMapLocation(WebView targetMap) {
+        if (!hasLocationPermission()) return;
+        try {
+            if (locationManager == null) locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+            LocationListener oneShot = new LocationListener() {
+                @Override public void onLocationChanged(Location location) {
+                    if (location != null && joggingMap == targetMap) {
+                        targetMap.evaluateJavascript("centerOnDevice(" + location.getLatitude() + "," + location.getLongitude() + ")", null);
+                    }
+                    try { locationManager.removeUpdates(this); } catch (Exception ignored) { }
+                }
+                @Override public void onProviderEnabled(String provider) { }
+                @Override public void onProviderDisabled(String provider) { }
+            };
+            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                locationManager.requestSingleUpdate(LocationManager.NETWORK_PROVIDER, oneShot, android.os.Looper.getMainLooper());
+            } else if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestSingleUpdate(LocationManager.GPS_PROVIDER, oneShot, android.os.Looper.getMainLooper());
+            }
+        } catch (Exception ignored) { }
+    }
+
     String mapHtml() {
         return "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'>"
             + "<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>"
@@ -1351,6 +1388,7 @@ public class MainActivity extends Activity {
             + "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);"
             + "var line=L.polyline([],{color:'#00c8ff',weight:5,opacity:.95}).addTo(map);var marker=null;"
             + "function setMarker(p){if(!marker)marker=L.circleMarker(p,{radius:8,color:'#fff',weight:2,fillColor:'#00c8ff',fillOpacity:1}).addTo(map);else marker.setLatLng(p);}"
+            + "function centerOnDevice(lat,lon){var p=[lat,lon];map.setView(p,16);setMarker(p);}"
             + "function updateTrack(lat,lon){var p=[lat,lon];line.addLatLng(p);map.setView(p,17);setMarker(p);}"
             + "function restoreTrack(points){line.setLatLngs(points||[]);if(points&&points.length){setMarker(points[points.length-1]);"
             + "if(points.length>1){var bounds=line.getBounds();if(bounds.isValid())map.fitBounds(bounds.pad(0.15));}else map.setView(points[0],17);}}"
