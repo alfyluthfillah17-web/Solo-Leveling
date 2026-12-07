@@ -1,0 +1,14 @@
+SOLO LEVELING — HUNTER UI REDESIGN V2
+
+Implemented in app/src/main/java/com/sololeveling/app/MainActivity.java:
+- AuraOverlayView now decodes and animates the existing dark_aura.gif asset as a subtle background layer, with blue radial energy haze. It pauses when reduced-motion mode is active or the activity is not resumed.
+- AngularHoloFrameView now has brighter pulsing neon rails, corner filigree, luminous corner nodes, double guide lines, and a moving energy sweep.
+- Quest Completed keeps the existing quest reward/claim flow and now has stronger holographic framing, sharper title/reward panels, a pulsing reward highlight, and a tactile Continue press response. The pulse animator is canceled when the dialog closes.
+- Welcome Hunter now uses the same animated angular hologram frame and aura layer.
+- Dashboard quick-access tiles changed to a two-column layout for larger, more legible touch targets. Hunter identity card gains a luminous crest and barcode-like visual detail.
+- Existing quest claim protection, EXP progression, GPS, reminders, audio, language settings, inventory, and profile data paths were not intentionally changed.
+
+Verification:
+- ZIP integrity and XML parsing should be checked after packaging.
+- Gradle build/device rendering were not run in this environment; test with the repository's GitHub Actions workflow before installing the APK.
+- NPC Mockery failure dialog is now framed by the animated red angular hologram border and uses a near-full-width transparent dialog window so the horror panel reads as a dedicated system alert rather than a standard Android alert.
