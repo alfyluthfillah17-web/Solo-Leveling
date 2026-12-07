@@ -47,6 +47,8 @@ import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 public class MainActivity extends Activity {
+    private static final int PICK_ALARM_AUDIO_REQUEST = 7421;
+
 
     SharedPreferences save;
 
@@ -307,6 +309,25 @@ public class MainActivity extends Activity {
         if (intent == null) return;
         String destination = intent.getStringExtra("open_menu");
         if ("PRAYER".equals(destination) || "QUEST".equals(destination) || "TRAINING".equals(destination)) currentMenu = destination;
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_ALARM_AUDIO_REQUEST && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri selected = data.getData();
+            try {
+                int flags = data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
+                getContentResolver().takePersistableUriPermission(selected, flags);
+                save.edit().putString("custom_notification_tone_uri", selected.toString()).apply();
+                ReminderScheduler.createChannels(this);
+                Toast.makeText(this, tr("Nada dari penyimpanan berhasil dipilih.", "Storage tone selected successfully."), Toast.LENGTH_LONG).show();
+                showSettingsMenu();
+            } catch (Exception ex) {
+                android.util.Log.e("HunterSettings", "Gagal menyimpan akses nada", ex);
+                Toast.makeText(this, tr("Tidak dapat menggunakan file ini.", "Unable to use this audio file."), Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     @Override
@@ -960,6 +981,31 @@ public class MainActivity extends Activity {
             });
             toneSection.addView(toneSpinner);
 
+            Button chooseStoredTone = holoButton(tr("♪  PILIH NADA DARI PENYIMPANAN", "♪  CHOOSE TONE FROM STORAGE"));
+            chooseStoredTone.setOnClickListener(v -> {
+                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                pick.addCategory(Intent.CATEGORY_OPENABLE);
+                pick.setType("audio/*");
+                pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try { startActivityForResult(pick, PICK_ALARM_AUDIO_REQUEST); }
+                catch (Exception ex) {
+                    Toast.makeText(this, tr("Pemilih file tidak tersedia.", "File picker unavailable."), Toast.LENGTH_SHORT).show();
+                }
+            });
+            toneSection.addView(chooseStoredTone);
+            String savedCustomTone = save.getString("custom_notification_tone_uri", "");
+            if (savedCustomTone != null && !savedCustomTone.isEmpty()) {
+                addPanelText(toneSection, tr("Nada khusus tersimpan.", "Custom tone saved."), 12, BLUE);
+                Button clearCustomTone = holoButton(tr("GUNAKAN PILIHAN NADA BAWAAN", "USE BUILT-IN TONE OPTIONS"));
+                clearCustomTone.setOnClickListener(v -> {
+                    save.edit().remove("custom_notification_tone_uri").apply();
+                    ReminderScheduler.createChannels(this);
+                    Toast.makeText(this, tr("Nada khusus dihapus.", "Custom tone cleared."), Toast.LENGTH_SHORT).show();
+                    showSettingsMenu();
+                });
+                toneSection.addView(clearCustomTone);
+            }
+
             Button testTone = holoButton(tr("▶  UJI NADA", "▶  TEST TONE"));
             Button stopTone = holoButton(tr("■  BERHENTI", "■  STOP"));
             stopTone.setEnabled(false);
@@ -990,7 +1036,9 @@ public class MainActivity extends Activity {
                         ? android.media.RingtoneManager.TYPE_NOTIFICATION
                         : android.media.RingtoneManager.TYPE_ALARM);
                 try {
-                    Uri uri = android.media.RingtoneManager.getDefaultUri(type);
+                    String customUri = save.getString("custom_notification_tone_uri", "");
+                    Uri uri = (customUri != null && !customUri.isEmpty())
+                        ? Uri.parse(customUri) : android.media.RingtoneManager.getDefaultUri(type);
                     if (uri == null) {
                         Toast.makeText(this, tr("Nada tidak tersedia.", "Tone unavailable."),
                             Toast.LENGTH_SHORT).show();

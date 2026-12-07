@@ -21,13 +21,19 @@ public final class ReminderScheduler {
     static String failureChannelId(Context context) { return "hunter_failure_" + soundKey(context); }
 
     private static String soundKey(Context context) {
+        String custom = prefs(context).getString("custom_notification_tone_uri", "");
+        if (custom != null && !custom.isEmpty()) return "custom_" + Integer.toHexString(custom.hashCode());
         String choice = prefs(context).getString("notification_tone", "alarm");
         if (!"notification".equals(choice) && !"ringtone".equals(choice) && !"silent".equals(choice)) choice = "alarm";
         return choice;
     }
 
     private static android.net.Uri selectedSound(Context context) {
-        String choice = soundKey(context);
+        String custom = prefs(context).getString("custom_notification_tone_uri", "");
+        if (custom != null && !custom.isEmpty()) {
+            try { return android.net.Uri.parse(custom); } catch (Exception ignored) { }
+        }
+        String choice = prefs(context).getString("notification_tone", "alarm");
         if ("silent".equals(choice)) return null;
         int type = "ringtone".equals(choice) ? RingtoneManager.TYPE_RINGTONE
             : ("notification".equals(choice) ? RingtoneManager.TYPE_NOTIFICATION : RingtoneManager.TYPE_ALARM);
