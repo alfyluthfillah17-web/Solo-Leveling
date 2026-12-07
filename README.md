@@ -3,7 +3,7 @@
 ## UI / performance
 - Unified blue-black Shadow Blue palette with cyan highlights.
 - Switched text views to Android's built-in `sans-serif-condensed` font family to keep the APK light (no external font assets).
-- Removed the constantly redrawn software-rendered hologram frame; panels are now transparent / borderless with restrained dark gradients.
+- Replaced continuously pulsing panel frames with static dark gradients and restrained cyan borders to reduce redraw work.
 - Kept the existing Hunter pages and game logic: profile, status, daily quests, PPL training, GPS jogging, analytics, inventory, prayer quests, achievements, reminders, and local progression.
 
 ## Language
@@ -32,7 +32,7 @@ APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 - Dashboard now places the Hunter ID card at the center of the home experience, with profile image, Rank, Level, EXP progress, HP/MP, and a copy-ID action.
 - Main navigation is condensed into a responsive three-column menu.
 - Removed the decorative “Aura Bayangan Aktif” label. A subtle dark-blue smoke GIF now runs behind the interface; it pauses when reduced-motion / battery-saver mode is enabled.
-- Tap interactions include a short holographic glitch nudge and haptic feedback (when enabled).
+- The selected navigation page is highlighted in cyan. Tap interactions include a short holographic glitch nudge and haptic feedback (when enabled).
 - Quest completion uses a blue Hunter System popup with the actual claimed EXP for Prayer, Daily, Jogging, Training Session, and Recovery rewards. Existing one-time reward claims remain the source of truth.
 - NPC Mockery keeps the existing NPC GIF, reference laugh audio, and laugh-then-TTS sequence; its failure window now has a red horror frame, “QUEST FAILED” title, animated waveform, and TUTUP action. Dismissing it stops audio and speech.
 
