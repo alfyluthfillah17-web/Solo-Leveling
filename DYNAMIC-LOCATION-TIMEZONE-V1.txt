@@ -1,0 +1,16 @@
+DYNAMIC LOCATION & TIMEZONE UPDATE V1
+
+Perubahan:
+- Zona waktu aplikasi, kalender harian, tanggal, dan riwayat sekarang mengikuti zona waktu perangkat (TimeZone.getDefault), bukan dipatok ke Asia/Jayapura.
+- Penjadwalan pengingat dan pemeriksaan kegagalan quest memakai zona waktu perangkat.
+- Peta jogging memulihkan rute tersimpan lalu memusatkan kamera ke lokasi perangkat terakhir yang tersedia.
+- Saat peta dibuka, aplikasi meminta satu pembaruan lokasi terbaru (network provider atau GPS) jika izin lokasi sudah diberikan.
+- Saat jogging berlangsung, titik GPS tetap memperbarui peta dan jalur seperti sebelumnya.
+
+Catatan penggunaan:
+- Aktifkan Tanggal & waktu otomatis serta Zona waktu otomatis pada pengaturan Android agar zona waktu ikut berubah saat berpindah wilayah.
+- Izinkan akses lokasi aplikasi. Jika lokasi belum tersedia, peta tetap menampilkan tampilan awal sampai lokasi diperoleh.
+- Jadwal salat perlu diperbarui kembali setelah berpindah kota agar koordinat dan tanggal lokal terbaru digunakan.
+
+Validasi build:
+Build APK belum dapat dijalankan di lingkungan ini karena executable Gradle tidak tersedia. Jalankan workflow GitHub Actions atau `gradle assembleDebug` di lingkungan Android/Gradle untuk memverifikasi kompilasi.
