@@ -199,8 +199,8 @@ public class MainActivity extends Activity {
             "HunterData", MODE_PRIVATE
         );
         try {
-            hunterFontRegular = Typeface.createFromAsset(getAssets(), "fonts/ClearSans-Regular.ttf");
-            hunterFontBold = Typeface.createFromAsset(getAssets(), "fonts/ClearSans-Bold.ttf");
+            hunterFontRegular = Typeface.createFromAsset(getAssets(), "ClearSans-Regular.ttf");
+            hunterFontBold = Typeface.createFromAsset(getAssets(), "ClearSans-Bold.ttf");
         } catch (Exception fontError) {
             hunterFontRegular = Typeface.create("sans-serif", Typeface.NORMAL);
             hunterFontBold = Typeface.create("sans-serif", Typeface.BOLD);
@@ -810,11 +810,13 @@ public class MainActivity extends Activity {
         page.setPadding(2, 2, 2, 2);
         root.addView(page, new LinearLayout.LayoutParams(-1, -2));
         showMenuContent();
-        applyHunterFont(root);
 
         TextView footer = text("HUNTER SYSTEM  •  BUILD V5  •  STAY CONSISTENT", 10, Color.rgb(90, 160, 205));
         footer.setGravity(Gravity.CENTER);
         root.addView(footer);
+
+        // Terapkan Clear Sans ke seluruh teks pada halaman yang sedang ditampilkan.
+        applyHunterFont(root);
 
         FrameLayout stage = new FrameLayout(this);
         stage.setBackgroundColor(Color.rgb(2, 7, 18));
