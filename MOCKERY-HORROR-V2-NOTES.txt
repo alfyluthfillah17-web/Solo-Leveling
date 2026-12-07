@@ -1,0 +1,9 @@
+MOCKERY HORROR V2
+
+- NPC character and existing horror visual concept are retained.
+- Replaced the previous synthetic laugh asset with the user's supplied villain-laughter reference.
+- The app plays the bundled local resource: app/src/main/res/raw/npc_laugh_audio.mp3
+- Existing MediaPlayer completion/release and stop handling remain in MainActivity.
+- Existing NPC visual animation and language-dependent taunt remain unchanged.
+
+Build verification: not run in this environment.
