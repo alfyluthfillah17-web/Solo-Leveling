@@ -2791,6 +2791,40 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String dateOffset(int days) {
+        Calendar calendar = hunterCalendar();
+        calendar.add(Calendar.DAY_OF_YEAR, days);
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd", Locale.US);
+        format.setTimeZone(hunterTimeZone());
+        return format.format(calendar.getTime());
+    }
+
+    private int getLifeQuestStreak() {
+        int streak = 0;
+        // If today's objectives are not complete yet, count the streak through yesterday.
+        int offset = save.getBoolean("life_completed_" + date(), false) ? 0 : -1;
+        for (int i = offset; i >= -365; i--) {
+            if (!save.getBoolean("life_completed_" + dateOffset(i), false)) break;
+            streak++;
+        }
+        return streak;
+    }
+
+    private boolean awardLifeQuestDailyBonus() {
+        String today = date();
+        String[] ids = {"life_water", "life_read", "life_tidy", "life_plan"};
+        for (String id : ids) if (!save.getBoolean(id + "_" + today, false)) return false;
+        String completionKey = "life_completed_" + today;
+        if (save.getBoolean(completionKey, false)) return false;
+        boolean awarded = claimQuestRewardOnce("life_bonus_" + today, 25,
+            "LIFE QUEST DAILY CLEAR BONUS");
+        if (awarded || save.getBoolean("life_bonus_" + today, false)) {
+            save.edit().putBoolean(completionKey, true).commit();
+            return awarded;
+        }
+        return false;
+    }
+
     void addLifeQuestPanel() {
         heading("✦ LIFE QUEST  /  DAILY OBJECTIVES");
         LinearLayout card = new LinearLayout(this);
@@ -2817,7 +2851,15 @@ public class MainActivity extends Activity {
                 if (checked && !save.getBoolean(key, false)) {
                     int reward = Integer.parseInt(quest[2].replace(" EXP", ""));
                     if (claimQuestRewardOnce(key, reward, "LIFE QUEST: " + quest[0])) {
+                        boolean dailyBonus = awardLifeQuestDailyBonus();
                         showQuestCompletedDialog(tr("Daily Quest Selesai", "Daily Quest Completed"), reward, quest[1]);
+                        if (dailyBonus) {
+                            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                                if (!isFinishing() && !isDestroyed())
+                                    showQuestCompletedDialog(tr("DAILY CLEAR BONUS", "DAILY CLEAR BONUS"), 25,
+                                        tr("Semua Life Quest hari ini selesai!", "All Life Quests completed today!"));
+                            }, 650);
+                        }
                         buildUI();
                     } else {
                         check.setChecked(false);
@@ -2831,6 +2873,10 @@ public class MainActivity extends Activity {
         TextView progress = text(tr("SELESAI: ", "COMPLETED: ") + completed + " / " + quests.length,
             13, BLUE);
         card.addView(progress);
+        TextView streak = text(tr("STREAK HARIAN: ", "DAILY STREAK: ") + getLifeQuestStreak() +
+            tr(" HARI\nBONUS CLEAR SEMUA MISI: +25 EXP", " DAYS\nFULL CLEAR BONUS: +25 EXP"), 12,
+            Color.rgb(100, 215, 255));
+        card.addView(streak);
         page.addView(card);
     }
 
