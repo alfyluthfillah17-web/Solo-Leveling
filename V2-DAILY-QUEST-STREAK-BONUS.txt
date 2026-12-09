@@ -1,0 +1,19 @@
+SOLO LEVELING — V2 DAILY QUEST PROGRESSION UPDATE
+
+Updated canonical source:
+app/src/main/java/com/sololeveling/app/MainActivity.java
+
+Added:
+- Daily Life Quest streak display.
+- Streak counts consecutive calendar days in the device timezone.
+- Completing all four Life Quests grants a one-time +25 EXP daily clear bonus.
+- Daily bonus uses the existing atomic claimQuestRewardOnce() reward flow to prevent duplicate claims.
+- Completion markers are stored in SharedPreferences and survive app restarts.
+- Indonesian and English labels are supported.
+
+Existing EXP, level, status points, quest claims, GPS, reminders, settings, profile, and achievements remain in place.
+
+Build verification:
+- ZIP integrity and Android XML parsing should be checked after packaging.
+- Gradle is not installed in this environment, so assembleDebug could not be run here.
+- Run the existing GitHub Actions workflow (Build Android APK) to compile the project before installing.
