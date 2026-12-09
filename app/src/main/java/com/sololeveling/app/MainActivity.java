@@ -859,89 +859,176 @@ public class MainActivity extends Activity {
     }
 
     private void showFinalDashboard() {
-        // Hunter ID card + profile photo.
-        LinearLayout identity = new LinearLayout(this);
-        identity.setOrientation(LinearLayout.HORIZONTAL);
-        identity.setGravity(Gravity.CENTER_VERTICAL);
-        identity.setPadding(dp(10), dp(10), dp(10), dp(10));
-        GradientDrawable identityBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.argb(242, 5, 29, 60), Color.argb(238, 1, 9, 25)});
-        identityBg.setCornerRadius(dp(5)); identityBg.setStroke(dp(2), Color.rgb(0, 185, 255));
-        identity.setBackground(identityBg);
+        // MODERN HOLOGRAPHIC HUNTER DASHBOARD
+        TextView eyebrow = text("HUNTER NETWORK  /  ONLINE", 10, Color.rgb(76, 205, 255));
+        eyebrow.setLetterSpacing(0.18f);
+        eyebrow.setGravity(Gravity.CENTER);
+        eyebrow.setPadding(0, dp(2), 0, dp(12));
+        page.addView(eyebrow);
+
+        // Primary identity panel
+        HoloFrameLayout identity = panel(null, false);
+        identity.setPadding(dp(12), dp(12), dp(12), dp(12));
+        LinearLayout identityRow = new LinearLayout(this);
+        identityRow.setGravity(Gravity.CENTER_VERTICAL);
+        identityRow.setOrientation(LinearLayout.HORIZONTAL);
+
+        FrameLayout avatarWrap = new FrameLayout(this);
+        GradientDrawable avatarHalo = new GradientDrawable();
+        avatarHalo.setShape(GradientDrawable.OVAL);
+        avatarHalo.setColor(Color.rgb(3, 27, 52));
+        avatarHalo.setStroke(dp(2), Color.rgb(0, 190, 255));
+        avatarWrap.setBackground(avatarHalo);
+        avatarWrap.setPadding(dp(4), dp(4), dp(4), dp(4));
         ImageView avatar = new ImageView(this);
-        avatar.setImageBitmap(getHunterAvatar()); avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        GradientDrawable avatarFrame = new GradientDrawable(); avatarFrame.setColor(Color.rgb(3, 22, 48));
-        avatarFrame.setCornerRadius(dp(10)); avatarFrame.setStroke(dp(2), Color.rgb(0, 190, 255));
-        avatar.setBackground(avatarFrame); avatar.setClipToOutline(true);
-        identity.addView(avatar, new LinearLayout.LayoutParams(dp(86), dp(104)));
-        LinearLayout info = new LinearLayout(this); info.setOrientation(LinearLayout.VERTICAL);
-        info.setPadding(dp(10), 0, 0, 0);
-        info.addView(text("HUNTER ID", 10, Color.rgb(90, 205, 255)));
-        TextView id = text(hunterId(), 27, Color.WHITE); id.setTypeface(hunterTypeface(true));
-        id.setShadowLayer(dp(10), 0, 0, BLUE); info.addView(id);
-        info.addView(text("♙  " + hunterName, 13, Color.rgb(205, 230, 250)));
-        info.addView(text("RANK  " + rank() + "      LEVEL  " + String.format(Locale.US, "%02d", level), 13, Color.rgb(100, 215, 255)));
-        TextView barcode = text("▏▎▏▏▎▏▎▎▏▏▎▏▏▎▏", 15, Color.rgb(35, 190, 255));
-        barcode.setLetterSpacing(0.12f); barcode.setShadowLayer(dp(5), 0, 0, BLUE); info.addView(barcode);
-        identity.addView(info, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView crest = text("✦", 42, Color.rgb(65, 205, 255));
-        crest.setGravity(Gravity.CENTER); crest.setShadowLayer(dp(16), 0, 0, BLUE);
-        identity.addView(crest, new LinearLayout.LayoutParams(dp(48), dp(70)));
+        avatar.setImageBitmap(getHunterAvatar());
+        avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        avatar.setBackground(box(Color.rgb(2, 13, 29)));
+        avatarWrap.addView(avatar, new FrameLayout.LayoutParams(dp(68), dp(68), Gravity.CENTER));
+        identityRow.addView(avatarWrap, new LinearLayout.LayoutParams(dp(78), dp(78)));
+
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        info.setPadding(dp(12), 0, 0, 0);
+        info.addView(text("HUNTER IDENTIFICATION", 9, Color.rgb(90, 195, 245)));
+        TextView hunterNameLabel = text(hunterName, 19, Color.WHITE);
+        hunterNameLabel.setTypeface(hunterTypeface(true));
+        hunterNameLabel.setShadowLayer(dp(8), 0, 0, Color.rgb(0, 135, 255));
+        info.addView(hunterNameLabel);
+        info.addView(text(hunterId() + "   /   " + rank(), 10, Color.rgb(155, 210, 240)));
+        info.addView(text("LEVEL  " + String.format(Locale.US, "%02d", level), 12, Color.rgb(75, 220, 255)));
+        identityRow.addView(info, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        TextView crest = text("◇", 34, Color.rgb(80, 210, 255));
+        crest.setShadowLayer(dp(14), 0, 0, Color.BLUE);
+        crest.setGravity(Gravity.CENTER);
+        identityRow.addView(crest, new LinearLayout.LayoutParams(dp(40), dp(60)));
+        identity.addView(identityRow);
+        View separator = new View(this);
+        separator.setBackgroundColor(Color.rgb(0, 100, 160));
+        LinearLayout.LayoutParams sepLp = new LinearLayout.LayoutParams(-1, dp(1));
+        sepLp.setMargins(0, dp(10), 0, dp(8));
+        identity.addView(separator, sepLp);
+
+        LinearLayout expHeader = new LinearLayout(this);
+        expHeader.setGravity(Gravity.CENTER_VERTICAL);
+        expHeader.addView(text("EXPERIENCE POINTS", 9, Color.rgb(95, 205, 255)),
+            new LinearLayout.LayoutParams(0, -2, 1f));
+        expHeader.addView(text(exp + " / " + expRequiredForLevel(), 10, Color.WHITE));
+        identity.addView(expHeader);
+        ProgressBar expBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        expBar.setMax(Math.max(1, expRequiredForLevel()));
+        expBar.setProgress(Math.min(exp, expRequiredForLevel()));
+        expBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(0, 205, 255)));
+        expBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(15, 42, 68)));
+        LinearLayout.LayoutParams expLp = new LinearLayout.LayoutParams(-1, dp(7));
+        expLp.setMargins(0, dp(6), 0, dp(2));
+        identity.addView(expBar, expLp);
         page.addView(identity, matchParent());
 
-        LinearLayout expRow = new LinearLayout(this); expRow.setGravity(Gravity.CENTER_VERTICAL);
-        expRow.setPadding(dp(4), dp(9), dp(4), dp(5));
-        expRow.addView(text("♨  EXP", 13, Color.rgb(65, 215, 255)));
-        ProgressBar expBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        expBar.setMax(Math.max(1, expRequiredForLevel())); expBar.setProgress(Math.min(exp, expRequiredForLevel()));
-        expBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(0, 205, 255)));
-        expBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(18, 48, 75)));
-        LinearLayout.LayoutParams expLp = new LinearLayout.LayoutParams(0, dp(8), 1f); expLp.setMargins(dp(8), 0, dp(8), 0);
-        expRow.addView(expBar, expLp);
-        expRow.addView(text(exp + " / " + expRequiredForLevel() + "  (" + (100 * exp / Math.max(1, expRequiredForLevel())) + "%)", 11, Color.WHITE));
-        page.addView(expRow);
+        // Compact system metrics
+        TextView statusTitle = text("◈  LIVE HUNTER PARAMETERS", 11, Color.rgb(85, 205, 255));
+        statusTitle.setTypeface(hunterTypeface(true));
+        statusTitle.setLetterSpacing(0.08f);
+        statusTitle.setPadding(dp(3), dp(16), 0, dp(7));
+        page.addView(statusTitle);
 
-        HoloFrameLayout stats = panel(null, false);
-        stats.setPadding(dp(4), dp(8), dp(4), dp(8));
-        LinearLayout statRow = new LinearLayout(this); statRow.setOrientation(LinearLayout.HORIZONTAL);
-        addDashboardStat(statRow, "♥", "HP", "100/100"); addDashboardStat(statRow, "♨", "MP", "50/50");
-        addDashboardStat(statRow, "⚔", "STR", String.valueOf(str)); addDashboardStat(statRow, "➤", "AGI", String.valueOf(agi));
-        addDashboardStat(statRow, "◈", "INT", String.valueOf(intel)); addDashboardStat(statRow, "◎", "PER", String.valueOf(save.getInt("per", 5)));
-        addDashboardStat(statRow, "✚", "VIT", String.valueOf(vit));
-        stats.addView(statRow); page.addView(stats, matchParent());
+        HoloFrameLayout metrics = panel(null, false);
+        metrics.setPadding(dp(5), dp(10), dp(5), dp(10));
+        LinearLayout metricRow1 = new LinearLayout(this);
+        metricRow1.setOrientation(LinearLayout.HORIZONTAL);
+        addDashboardStat(metricRow1, "♥", "HP", "100/100");
+        addDashboardStat(metricRow1, "ϟ", "MP", "50/50");
+        addDashboardStat(metricRow1, "⚔", "STR", String.valueOf(str));
+        addDashboardStat(metricRow1, "➤", "AGI", String.valueOf(agi));
+        LinearLayout metricRow2 = new LinearLayout(this);
+        metricRow2.setOrientation(LinearLayout.HORIZONTAL);
+        addDashboardStat(metricRow2, "◈", "VIT", String.valueOf(vit));
+        addDashboardStat(metricRow2, "⌘", "INT", String.valueOf(intel));
+        addDashboardStat(metricRow2, "◎", "PER", String.valueOf(save.getInt("per", 5)));
+        addDashboardStat(metricRow2, "✧", "RANK", rank());
+        metrics.addView(metricRow1);
+        View metricDivider = new View(this);
+        metricDivider.setBackgroundColor(Color.rgb(0, 75, 125));
+        LinearLayout.LayoutParams md = new LinearLayout.LayoutParams(-1, dp(1));
+        md.setMargins(dp(5), dp(8), dp(5), dp(8));
+        metrics.addView(metricDivider, md);
+        metrics.addView(metricRow2);
+        page.addView(metrics, matchParent());
 
-        String[] tileNames = {"Training\nQuest", "Prayer\nQuest", "Jogging", "Inventori", "Statistik", "Riwayat", "Status\nHunter", "Pengaturan"};
-        String[] tileIcons = {"⚒", "☾", "➤", "▦", "▥", "▤", "♙", "⚙"};
-        String[] destinations = {"TRAINING", "PRAYER", "JOGGING", "INVENTORY", "ANALYTICS", "HISTORY", "STATUS", "SETTINGS"};
-        android.widget.GridLayout grid = new android.widget.GridLayout(this); grid.setColumnCount(2); grid.setUseDefaultMargins(false);
+        TextView accessTitle = text("◈  SYSTEM MODULES", 11, Color.rgb(85, 205, 255));
+        accessTitle.setTypeface(hunterTypeface(true));
+        accessTitle.setLetterSpacing(0.08f);
+        accessTitle.setPadding(dp(3), dp(16), 0, dp(7));
+        page.addView(accessTitle);
+
+        String[] tileNames = {"Training Quest", "Prayer Quest", "Jogging Tracker", "Inventory",
+            "Hunter Analytics", "Quest History", "Hunter Status", "System Settings"};
+        String[] tileIcons = {"⌁", "☾", "➤", "▦", "◫", "▤", "◇", "⚙"};
+        String[] destinations = {"TRAINING", "PRAYER", "JOGGING", "INVENTORY",
+            "ANALYTICS", "HISTORY", "STATUS", "SETTINGS"};
+        android.widget.GridLayout grid = new android.widget.GridLayout(this);
+        grid.setColumnCount(2);
+        grid.setUseDefaultMargins(false);
         for (int i = 0; i < tileNames.length; i++) {
             final String destination = destinations[i];
-            LinearLayout tile = new LinearLayout(this); tile.setOrientation(LinearLayout.VERTICAL); tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(3), dp(7), dp(3), dp(7));
-            GradientDrawable tileBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.rgb(7, 34, 67), Color.rgb(2, 12, 29)});
-            tileBg.setCornerRadius(dp(4)); tileBg.setStroke(dp(1), Color.rgb(0, 175, 245)); tile.setBackground(tileBg);
-            TextView icon = text(tileIcons[i], 27, Color.rgb(65, 205, 255)); icon.setGravity(Gravity.CENTER); icon.setShadowLayer(dp(8), 0, 0, BLUE); tile.addView(icon);
-            TextView name = text(tileNames[i], 10, Color.WHITE); name.setGravity(Gravity.CENTER); tile.addView(name);
-            tile.setOnClickListener(v -> { currentMenu = destination; buildUI(); });
-            android.widget.GridLayout.LayoutParams glp = new android.widget.GridLayout.LayoutParams(); glp.width = 0; glp.height = dp(94);
-            glp.columnSpec = android.widget.GridLayout.spec(i % 2, 1f); glp.rowSpec = android.widget.GridLayout.spec(i / 2);
-            glp.setMargins(dp(3), dp(4), dp(3), dp(4)); grid.addView(tile, glp);
-        }
-        LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(-1, -2); gridLp.setMargins(0, dp(5), 0, dp(5)); page.addView(grid, gridLp);
+            LinearLayout tile = new LinearLayout(this);
+            tile.setOrientation(LinearLayout.HORIZONTAL);
+            tile.setGravity(Gravity.CENTER_VERTICAL);
+            tile.setPadding(dp(12), dp(10), dp(8), dp(10));
+            GradientDrawable tileBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(5, 31, 58), Color.rgb(2, 13, 29)});
+            tileBg.setCornerRadius(dp(8));
+            tileBg.setStroke(dp(1), Color.rgb(0, 105, 165));
+            tile.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(Color.argb(70, 0, 190, 255)), tileBg, null));
 
-        LinearLayout daily = new LinearLayout(this); daily.setGravity(Gravity.CENTER_VERTICAL); daily.setPadding(dp(12), dp(12), dp(12), dp(12));
+            TextView icon = text(tileIcons[i], 24, Color.rgb(75, 210, 255));
+            icon.setGravity(Gravity.CENTER);
+            icon.setShadowLayer(dp(8), 0, 0, Color.BLUE);
+            tile.addView(icon, new LinearLayout.LayoutParams(dp(36), dp(42)));
+            LinearLayout tileText = new LinearLayout(this);
+            tileText.setOrientation(LinearLayout.VERTICAL);
+            tileText.setPadding(dp(7), 0, 0, 0);
+            tileText.addView(text(tileNames[i], 11, Color.WHITE));
+            tileText.addView(text("OPEN MODULE  ›", 8, Color.rgb(75, 165, 210)));
+            tile.addView(tileText, new LinearLayout.LayoutParams(0, -2, 1f));
+            tile.setOnClickListener(v -> { currentMenu = destination; buildUI(); });
+
+            android.widget.GridLayout.LayoutParams glp = new android.widget.GridLayout.LayoutParams();
+            glp.width = 0;
+            glp.height = dp(68);
+            glp.columnSpec = android.widget.GridLayout.spec(i % 2, 1f);
+            glp.rowSpec = android.widget.GridLayout.spec(i / 2);
+            glp.setMargins(dp(3), dp(3), dp(3), dp(3));
+            grid.addView(tile, glp);
+        }
+        LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(-1, -2);
+        gridLp.setMargins(-dp(3), dp(2), -dp(3), dp(8));
+        page.addView(grid, gridLp);
+
+        LinearLayout daily = new LinearLayout(this);
+        daily.setGravity(Gravity.CENTER_VERTICAL);
+        daily.setPadding(dp(12), dp(11), dp(12), dp(11));
         GradientDrawable dailyBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-            new int[]{Color.rgb(4, 28, 58), Color.rgb(2, 11, 29)});
-        dailyBg.setCornerRadius(dp(5)); dailyBg.setStroke(dp(2), Color.rgb(0, 175, 245)); daily.setBackground(dailyBg);
-        daily.addView(text("▤", 25, Color.rgb(85, 205, 255)));
-        LinearLayout dailyText = new LinearLayout(this); dailyText.setOrientation(LinearLayout.VERTICAL); dailyText.setPadding(dp(10), 0, 0, 0);
-        dailyText.addView(text("Daily Quest", 15, Color.WHITE));
-        dailyText.addView(text(tr("Selesaikan semua quest hari ini untuk mendapatkan EXP.", "Complete today's quests to earn EXP."), 10, Color.rgb(185, 215, 240)));
+            new int[]{Color.rgb(5, 44, 76), Color.rgb(2, 13, 30)});
+        dailyBg.setCornerRadius(dp(8));
+        dailyBg.setStroke(dp(1), Color.rgb(0, 175, 235));
+        daily.setBackground(dailyBg);
+        TextView questIcon = text("▣", 25, Color.rgb(75, 220, 255));
+        daily.addView(questIcon);
+        LinearLayout dailyText = new LinearLayout(this);
+        dailyText.setOrientation(LinearLayout.VERTICAL);
+        dailyText.setPadding(dp(10), 0, 0, 0);
+        dailyText.addView(text("DAILY QUEST PROTOCOL", 11, Color.WHITE));
+        dailyText.addView(text(tr("Selesaikan misi hari ini untuk memperoleh EXP.",
+            "Complete today's missions to earn EXP."), 9, Color.rgb(165, 205, 230)));
         daily.addView(dailyText, new LinearLayout.LayoutParams(0, -2, 1f));
-        daily.addView(text("0 / 5  ›", 16, Color.rgb(85, 215, 255)));
+        daily.addView(text("ACCESS  ›", 9, Color.rgb(80, 220, 255)));
         daily.setOnClickListener(v -> { currentMenu = "QUEST"; buildUI(); });
-        page.addView(daily, matchParent());
+        LinearLayout.LayoutParams dailyLp = new LinearLayout.LayoutParams(-1, -2);
+        dailyLp.setMargins(0, dp(4), 0, dp(10));
+        page.addView(daily, dailyLp);
     }
 
     private LinearLayout.LayoutParams matchParent() { return new LinearLayout.LayoutParams(-1, -2); }
